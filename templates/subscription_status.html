@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="text-center mb-4 text-primary font-weight-bold">Your Subscription Status</h2>
+
+    <div class="card shadow-lg border-light rounded">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">Subscription Details</h4>
+        </div>
+        <div class="card-body">
+            <p><strong>Subscription Status:</strong> <span class="text-capitalize">{{ user.subscription_status }}</span>
+            </p>
+            <p><strong>Subscription Type:</strong> {{ user.subscription_type }}</p>
+
+            {% if user.subscription_type == 'Lifetime' %}
+            <p><strong>Expiry Date:</strong> Lifetime</p>
+            {% elif user.subscription_expiry %}
+            <p><strong>Expiry Date:</strong> {{ user.subscription_expiry.strftime('%Y-%m-%d') }}</p>
+            {% else %}
+            <p><strong>Expiry Date:</strong> Not available</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card mt-4 shadow-lg border-light rounded">
+        <div class="card-header bg-info text-white">
+            <h4 class="mb-0">Your Subscription Benefits with ServiceSathi</h4>
+        </div>
+        <div class="card-body">
+            <p><strong>Congratulations!</strong> You’ve unlocked exclusive benefits with your ServiceSathi premium
+                subscription!
+                Enjoy unlimited access to the following features:</p>
+
+            <h5><strong>Welcome to ServiceSathi:</strong> Unlock top-tier services and enhance your home experience
+                with priority access and personalized assistance!</h5>
+            <ul class="list-unstyled">
+                <li><i class="fas fa-check-circle text-success"></i> <strong>Priority Service Requests</strong> –
+                    Get faster access to top-rated professionals for your home needs.</li>
+                <li><i class="fas fa-check-circle text-success"></i> <strong>In-App Chat Support</strong> – Direct
+                    communication with experts to clarify requirements and resolve any issues quickly.</li>
+                <li><i class="fas fa-check-circle text-success"></i> <strong>Discounted Rates</strong> – Enjoy
+                    exclusive discounts on services for subscribers.</li>
+                <li><i class="fas fa-check-circle text-success"></i> <strong>Verified Professionals</strong> –
+                    Access a pool of skilled and thoroughly vetted professionals for complete peace of mind.</li>
+                <li><i class="fas fa-check-circle text-success"></i> <strong>Flexible Scheduling</strong> – Book
+                    services according to your preferred time and availability.</li>
+                <li><i class="fas fa-check-circle text-success"></i> <strong>Exclusive Job Listings for
+                        Laborers</strong> – Priority job listings with higher-paying opportunities for laborers.
+                </li>
+                <li><i class="fas fa-check-circle text-success"></i> <strong>Professional Growth Dashboard</strong>
+                    – Track earnings, ratings, and job history to continuously improve your work profile.</li>
+                <li><i class="fas fa-check-circle text-success"></i> <strong>Increased Earning Potential for
+                        Laborers</strong> – Access more high-paying jobs and exclusive service requests.</li>
+                <li><i class="fas fa-check-circle text-success"></i> <strong>Access to Exclusive Service
+                        Requests</strong> – Laborers can get job requests from users needing urgent help.</li>
+                <li><i class="fas fa-check-circle text-success"></i> <strong>Enhanced Profile Visibility</strong> –
+                    Laborers gain higher visibility to attract more clients with premium profile placement.</li>
+            </ul>
+
+            <p><strong>But that's not all! By subscribing, you're unlocking a world of opportunities for faster,
+                    more reliable home services, personalized support, and exclusive benefits.</strong></p>
+
+            <p><strong>Imagine being able to:</strong></p>
+            <ul class="list-unstyled">
+                <li><i class="fas fa-check-circle text-success"></i> Access faster, priority service for your home
+                    needs.</li>
+                <li><i class="fas fa-check-circle text-success"></i> Get exclusive discounts and better rates on
+                    various services.</li>
+                <li><i class="fas fa-check-circle text-success"></i> Enjoy verified professionals ensuring
+                    high-quality and reliable service.</li>
+            </ul>
+
+            <p><strong>Take the leap today and unlock all these premium benefits! Don’t miss out on the ultimate
+                    home service experience. Subscribe now and enjoy top-tier service at your fingertips!</strong>
+            </p>
+            <p>If you have any questions or need further assistance, feel free to reach out. We're here to help you
+                every step of the way!</p>
+        </div>
+    </div>
+
+    <div class="alert alert-success mt-4 custom-subscription-alert">
+        <h2 class="alert-heading text-center font-weight-bold">You Are Already Subscribed!</h2>
+        <p class="lead text-center">
+            Thank you for subscribing! You now have access to all the premium features. Enjoy your unlimited Plan.
+        </p>
+    </div>
+</div>
+
+<script>
+    function showSpinner(button) {
+        button.disabled = true;
+        button.innerHTML = `
+            <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+            Processing...
+        `;
+    }
+</script>
+
+<style>
+    .card-header {
+        background-color: #007bff;
+        color: white;
+        font-size: 1.2rem;
+    }
+
+    .card-body {
+        font-size: 1rem;
+        line-height: 1.6;
+    }
+
+    .card-body p,
+    .card-body ul {
+        font-size: 1.1rem;
+    }
+
+    .card {
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .custom-subscription-alert {
+        background-color: #28a745;
+        color: white;
+        font-size: 1.2rem;
+        border-radius: 10px;
+        padding: 30px;
+    }
+
+    .custom-subscription-alert .alert-heading {
+        font-size: 1.5rem;
+        font-weight: bold;
+    }
+
+    .list-unstyled li {
+        margin-bottom: 10px;
+    }
+
+    .list-unstyled i {
+        margin-right: 10px;
+    }
+
+    .btn-spinner {
+        position: relative;
+    }
+
+    .btn-spinner .spinner-border {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+    }
+
+    @media (max-width: 768px) {
+        .card-body {
+            font-size: 1rem;
+        }
+    }
+</style>
+
+{% endblock %}

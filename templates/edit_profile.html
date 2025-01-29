@@ -1,0 +1,420 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="text-center mb-4">Edit Profile</h2>
+
+    <form method="POST" enctype="multipart/form-data" onsubmit="submitForm()">
+        <div class="mb-3">
+            <label for="username" class="form-label">Username</label>
+            <input type="text" class="form-control" id="username" name="username" value="{{ user.username }}"
+                placeholder="Enter your username" required>
+            <small class="form-text text-muted">Your unique username to identify you on the platform.</small>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Who are you?</label>
+            <div>
+                <input type="radio" id="normal_user" name="user_type" value="normal_user" required {% if
+                    user.user_type=='normal_user' %}checked{% endif %} onclick="toggleFields()">
+                <label for="normal_user">Normal User</label>
+
+                <input type="radio" id="labour" name="user_type" value="labour" required {% if user.user_type=='labour'
+                    %}checked{% endif %} onclick="toggleFields()">
+                <label for="labour">Labour</label>
+            </div>
+        </div>
+
+        <div id="normal_user_fields" style="display: none;">
+            <div class="mb-3">
+                <label for="address" class="form-label">Home Address</label>
+                <input type="text" class="form-control" id="address" name="address" value="{{ user.address or '' }}"
+                    placeholder="Enter your address">
+                <button type="button" class="btn btn-primary mt-2" onclick="fetchLocation('address')">Use My
+                    Location</button>
+            </div>
+            <div class="mb-3">
+                <label for="phone" class="form-label">Phone Number</label>
+                <input type="text" class="form-control" id="phone" name="phone" value="{{ user.phone or '' }}"
+                    placeholder="Enter your phone number" required>
+                <small class="form-text text-muted text-center mt-2">
+                    Please enter your phone number in the format: <strong>+911234567890</strong>.
+                </small>
+            </div>
+        </div>
+
+        <div id="labour_fields" style="display: none;">
+            <div class="mb-3">
+                <label for="address_labour" class="form-label">Work Address</label>
+                <input type="text" class="form-control" id="address_labour" name="address_labour"
+                    value="{{ user.address_labour or '' }}" placeholder="Enter your address">
+                <button type="button" class="btn btn-primary mt-2" onclick="fetchLocation('address_labour')">Use My
+                    Location</button>
+            </div>
+            <div class="mb-3">
+                <label for="phone_labour" class="form-label">Phone Number</label>
+                <input type="text" class="form-control" id="phone_labour" name="phone_labour"
+                    value="{{ user.phone_labour or '' }}" placeholder="Enter your phone number" required>
+                <small class="form-text text-muted text-center mt-2">
+                    Please enter your phone number in the format: <strong>+911234567890</strong>.
+                </small>
+            </div>
+            <div class="mb-3">
+                <label for="skills" class="form-label">Skills</label>
+                <select id="skills" name="skills[]" class="form-control" multiple>
+                    <option value="Plumbing" {% if 'Plumbing' in skills %}selected{% endif %}>Plumbing</option>
+                    <option value="Electrical Work" {% if 'Electrical Work' in skills %}selected{% endif %}>Electrical
+                        Work</option>
+                    <option value="Carpentry" {% if 'Carpentry' in skills %}selected{% endif %}>Carpentry</option>
+                    <option value="Painting" {% if 'Painting' in skills %}selected{% endif %}>Painting</option>
+                    <option value="Masonry" {% if 'Masonry' in skills %}selected{% endif %}>Masonry</option>
+                    <option value="Other" {% if 'Other' in skills %}selected{% endif %}>Other</option>
+
+                    <option value="Welding" {% if 'Welding' in skills %}selected{% endif %}>Welding</option>
+                    <option value="HVAC" {% if 'HVAC' in skills %}selected{% endif %}>HVAC</option>
+                    <option value="Roofing" {% if 'Roofing' in skills %}selected{% endif %}>Roofing</option>
+                    <option value="Landscaping" {% if 'Landscaping' in skills %}selected{% endif %}>Landscaping</option>
+                    <option value="Tiling" {% if 'Tiling' in skills %}selected{% endif %}>Tiling</option>
+                    <option value="Drywall Installation" {% if 'Drywall Installation' in skills %}selected{% endif %}>
+                        Drywall Installation</option>
+                    <option value="Flooring" {% if 'Flooring' in skills %}selected{% endif %}>Flooring</option>
+                    <option value="Siding" {% if 'Siding' in skills %}selected{% endif %}>Siding</option>
+
+                    <option value="Automotive Repair" {% if 'Automotive Repair' in skills %}selected{% endif %}>
+                        Automotive Repair</option>
+                    <option value="Furniture Assembly" {% if 'Furniture Assembly' in skills %}selected{% endif %}>
+                        Furniture Assembly</option>
+                    <option value="Handyman" {% if 'Handyman' in skills %}selected{% endif %}>Handyman</option>
+                    <option value="Mold Remediation" {% if 'Mold Remediation' in skills %}selected{% endif %}>Mold
+                        Remediation</option>
+                    <option value="Fireplace Installation" {% if 'Fireplace Installation' in skills %}selected{% endif
+                        %}>Fireplace Installation</option>
+                    <option value="Gutter Cleaning" {% if 'Gutter Cleaning' in skills %}selected{% endif %}>Gutter
+                        Cleaning</option>
+                    <option value="Pressure Washing" {% if 'Pressure Washing' in skills %}selected{% endif %}>Pressure
+                        Washing</option>
+                    <option value="Handyman Repairs" {% if 'Handyman Repairs' in skills %}selected{% endif %}>Handyman
+                        Repairs</option>
+
+                    <option value="Web Development" {% if 'Web Development' in skills %}selected{% endif %}>Web
+                        Development</option>
+                    <option value="App Development" {% if 'App Development' in skills %}selected{% endif %}>App
+                        Development</option>
+                    <option value="Graphic Design" {% if 'Graphic Design' in skills %}selected{% endif %}>Graphic Design
+                    </option>
+                    <option value="SEO" {% if 'SEO' in skills %}selected{% endif %}>SEO</option>
+                    <option value="Digital Marketing" {% if 'Digital Marketing' in skills %}selected{% endif %}>Digital
+                        Marketing</option>
+                    <option value="Social Media Management" {% if 'Social Media Management' in skills %}selected{% endif
+                        %}>Social Media Management</option>
+                    <option value="Video Editing" {% if 'Video Editing' in skills %}selected{% endif %}>Video Editing
+                    </option>
+                    <option value="Content Writing" {% if 'Content Writing' in skills %}selected{% endif %}>Content
+                        Writing</option>
+
+                    <option value="Customer Service" {% if 'Customer Service' in skills %}selected{% endif %}>Customer
+                        Service</option>
+                    <option value="Data Entry" {% if 'Data Entry' in skills %}selected{% endif %}>Data Entry</option>
+                    <option value="Project Management" {% if 'Project Management' in skills %}selected{% endif %}>
+                        Project Management</option>
+                    <option value="Accounting" {% if 'Accounting' in skills %}selected{% endif %}>Accounting</option>
+                    <option value="HR Management" {% if 'HR Management' in skills %}selected{% endif %}>HR Management
+                    </option>
+                    <option value="Sales" {% if 'Sales' in skills %}selected{% endif %}>Sales</option>
+                    <option value="Marketing" {% if 'Marketing' in skills %}selected{% endif %}>Marketing</option>
+                    <option value="Event Planning" {% if 'Event Planning' in skills %}selected{% endif %}>Event Planning
+                    </option>
+
+                    <option value="Photography" {% if 'Photography' in skills %}selected{% endif %}>Photography</option>
+                    <option value="Music" {% if 'Music' in skills %}selected{% endif %}>Music</option>
+                    <option value="Language Translation" {% if 'Language Translation' in skills %}selected{% endif %}>
+                        Language Translation</option>
+                    <option value="Tutoring" {% if 'Tutoring' in skills %}selected{% endif %}>Tutoring</option>
+                    <option value="Pet Care" {% if 'Pet Care' in skills %}selected{% endif %}>Pet Care</option>
+                    <option value="Bartending" {% if 'Bartending' in skills %}selected{% endif %}>Bartending</option>
+                    <option value="Catering" {% if 'Catering' in skills %}selected{% endif %}>Catering</option>
+                    <option value="Cooking" {% if 'Cooking' in skills %}selected{% endif %}>Cooking</option>
+                    <option value="Cleaning" {% if 'Cleaning' in skills %}selected{% endif %}>Cleaning</option>
+                    <option value="Interior Design" {% if 'Interior Design' in skills %}selected{% endif %}>Interior
+                        Design</option>
+                    <option value="Fashion Design" {% if 'Fashion Design' in skills %}selected{% endif %}>Fashion Design
+                    </option>
+                </select>
+
+                <small class="form-text text-muted">Hold CTRL or CMD to select multiple skills.</small>
+            </div>
+
+            <div class="mb-3">
+                <label for="hourly_charge" class="form-label">Per Hour Charge (in Rupees)</label>
+                <input type="number" class="form-control" id="hourly_charge" name="hourly_charge"
+                    value="{{ user.hourly_charge or '' }}" placeholder="Enter your hourly charge" required>
+                <small class="form-text text-muted">Enter the amount you charge per hour.</small>
+            </div>
+
+            <div class="mb-3">
+                <label for="work_experience" class="form-label">Work Experience (in years)</label>
+                <input type="number" class="form-control" id="work_experience" name="work_experience"
+                    value="{{ user.work_experience or '' }}" min="0" required>
+            </div>
+            <div class="mb-3">
+                <label for="certificates" class="form-label">Certificates/Qualifications</label>
+                <ul id="existing_certificates">
+                    {% for certificate in certificates %}
+                    <li>
+                        <a href="{{ url_for('static', filename='uploads/certificates/' ~ certificate) }}"
+                            target="_blank">
+                            {{ certificate }}
+                        </a>
+                        <button type="button" class="btn btn-danger btn-sm"
+                            onclick="removeCertificate('{{ certificate }}')">
+                            Remove
+                        </button>
+                    </li>
+                    {% endfor %}
+                </ul>
+                <input type="file" class="form-control" id="certificates" name="certificates[]" multiple>
+            </div>
+
+            <script>
+                function removeCertificate(certificateName) {
+                    const confirmation = confirm("Are you sure you want to remove this certificate?");
+                    if (confirmation) {
+                        const hiddenInput = document.createElement('input');
+                        hiddenInput.type = 'hidden';
+                        hiddenInput.name = 'remove_certificates[]';
+                        hiddenInput.value = certificateName;
+                        document.querySelector('form').appendChild(hiddenInput);
+
+
+                        document.querySelector(`button[onclick="removeCertificate('${certificateName}')"]`).parentElement.remove();
+                    }
+                }
+            </script>
+
+            <div class="mb-3">
+                <label class="form-label">Availability Schedule</label>
+                <div id="availability_container">
+                    <div class="availability-row mb-2">
+                        <label>Select Days:</label>
+                        <select name="availability_day[0][]" class="form-control d-inline w-auto" multiple required>
+                            <option value="Monday" {% if user.availability_schedule and 'Monday' in
+                                user.availability_schedule.split(',') %}selected{% endif %}>Monday</option>
+                            <option value="Tuesday" {% if user.availability_schedule and 'Tuesday' in
+                                user.availability_schedule.split(',') %}selected{% endif %}>Tuesday</option>
+                            <option value="Wednesday" {% if user.availability_schedule and 'Wednesday' in
+                                user.availability_schedule.split(',') %}selected{% endif %}>Wednesday</option>
+                            <option value="Thursday" {% if user.availability_schedule and 'Thursday' in
+                                user.availability_schedule.split(',') %}selected{% endif %}>Thursday</option>
+                            <option value="Friday" {% if user.availability_schedule and 'Friday' in
+                                user.availability_schedule.split(',') %}selected{% endif %}>Friday</option>
+                            <option value="Saturday" {% if user.availability_schedule and 'Saturday' in
+                                user.availability_schedule.split(',') %}selected{% endif %}>Saturday</option>
+                            <option value="Sunday" {% if user.availability_schedule and 'Sunday' in
+                                user.availability_schedule.split(',') %}selected{% endif %}>Sunday</option>
+                        </select>
+
+                        <label>Start Time:</label>
+                        <input type="time" name="availability_start[0]" class="form-control d-inline w-auto"
+                            value="{{ user.availability_start or '' }}" required>
+                        <label>End Time:</label>
+                        <input type="time" name="availability_end[0]" class="form-control d-inline w-auto"
+                            value="{{ user.availability_end or '' }}" required>
+
+                    </div>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Portfolio</label>
+                <div id="portfolio_container">
+                    <div id="portfolio_container">
+                        <div id="portfolio_container">
+                            {% for portfolio in portfolio %}
+                            <div class="portfolio-row mb-3" id="portfolio_{{ portfolio.id }}">
+                                <input type="text" name="portfolio_title[]" class="form-control mb-2"
+                                    value="{{ portfolio.title }}">
+                                <textarea name="portfolio_description[]"
+                                    class="form-control mb-2">{{ portfolio.description }}</textarea>
+                                <img src="{{ url_for('static', filename='uploads/' ~ portfolio.image) }}"
+                                    alt="Portfolio Image" style="width: 100px;">
+                                <button type="button" class="btn btn-danger btn-sm"
+                                    onclick="removePortfolio('{{ portfolio.id }}')">Remove</button>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="portfolio-row mb-3">
+                        <input type="text" name="portfolio_title[]" class="form-control mb-2" placeholder="Title">
+                        <textarea name="portfolio_description[]" class="form-control mb-2"
+                            placeholder="Description"></textarea>
+                        <input type="file" name="portfolio_image[]" class="form-control mb-2">
+                    </div>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm mt-2" onclick="addPortfolioRow()">Add More
+                    Portfolio</button>
+            </div>
+
+            <script>
+                function removePortfolio(portfolioId) {
+                    const confirmation = confirm("Are you sure you want to remove this portfolio?");
+                    if (confirmation) {
+
+                        const hiddenInput = document.createElement('input');
+                        hiddenInput.type = 'hidden';
+                        hiddenInput.name = 'remove_portfolios[]';
+                        hiddenInput.value = portfolioId;
+                        document.querySelector('form').appendChild(hiddenInput);
+
+
+                        document.getElementById(`portfolio_${portfolioId}`).remove();
+                    }
+                }
+
+            </script>
+
+        </div>
+
+        <button id="submitBtn" type="submit" class="btn btn-success">
+            Update Profile
+            <span id="spinner" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"
+                style="display:none;"></span>
+        </button>
+        <a href="{{ url_for('profile', user_id=user.id) }}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+<script>
+    function addPortfolioRow() {
+        const container = document.getElementById('portfolio_container');
+        const newRow = document.createElement('div');
+        newRow.className = 'portfolio-row mb-3';
+        newRow.innerHTML = `
+            <input type="text" name="portfolio_title[]" class="form-control mb-2" placeholder="Title" required>
+            <textarea name="portfolio_description[]" class="form-control mb-2" placeholder="Description" required></textarea>
+            <input type="file" name="portfolio_image[]" class="form-control mb-2" required>
+            <button type="button" class="btn btn-danger btn-sm" onclick="removeRow(this)">Remove</button>
+        `;
+        container.appendChild(newRow);
+    }
+    function removeRow(button) {
+        button.parentElement.remove();
+    }
+</script>
+
+<script>
+    function submitForm() {
+        const submitBtn = document.getElementById('submitBtn');
+        const spinner = document.getElementById('spinner');
+        submitBtn.disabled = true;
+        spinner.style.display = 'inline-block';
+    }
+    function toggleFields() {
+        const normalUserFields = document.getElementById('normal_user_fields');
+        const labourFields = document.getElementById('labour_fields');
+        const availabilityContainer = document.getElementById('availability_container');
+
+        if (document.getElementById('normal_user').checked) {
+
+            normalUserFields.style.display = 'block';
+            labourFields.style.display = 'none';
+            availabilityContainer.style.display = 'none';
+
+
+            document.getElementById('address').required = true;
+            document.getElementById('phone').required = true;
+
+
+            document.getElementById('address_labour').required = false;
+            document.getElementById('phone_labour').required = false;
+            document.getElementById('work_experience').required = false;
+            document.getElementById('hourly_charge').required = false;
+            document.getElementById('skills').required = false;
+
+
+            const availabilityFields = document.querySelectorAll('select[name^="availability_day"], input[name^="availability_start"], input[name^="availability_end"]');
+            availabilityFields.forEach(field => {
+                field.required = false;
+            });
+
+        } else if (document.getElementById('labour').checked) {
+
+            labourFields.style.display = 'block';
+            normalUserFields.style.display = 'none';
+            availabilityContainer.style.display = 'block';
+
+
+            document.getElementById('address_labour').required = true;
+            document.getElementById('phone_labour').required = true;
+            document.getElementById('work_experience').required = true;
+            document.getElementById('hourly_charge').required = false;
+            document.getElementById('skills').required = true;
+
+
+            const availabilityFields = document.querySelectorAll('select[name^="availability_day"], input[name^="availability_start"], input[name^="availability_end"]');
+            availabilityFields.forEach(field => {
+                field.required = true;
+            });
+
+
+            document.getElementById('address').required = false;
+            document.getElementById('phone').required = false;
+        }
+    }
+
+    async function fetchLocation(fieldId) {
+        if (!navigator.geolocation) {
+            alert("Geolocation is not supported by this browser.");
+            return;
+        }
+
+        navigator.geolocation.getCurrentPosition(
+            async function (position) {
+                const latitude = position.coords.latitude;
+                const longitude = position.coords.longitude;
+                const accuracy = position.coords.accuracy;
+
+                console.log(`Latitude: ${latitude}, Longitude: ${longitude}, Accuracy: ${accuracy} meters`);
+
+                try {
+
+                    const response = await fetch(
+                        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`
+                    );
+                    const data = await response.json();
+
+                    if (data && data.display_name) {
+                        const addressField = document.getElementById(fieldId);
+                        addressField.value = data.display_name;
+                    } else {
+                        alert("Could not fetch address. Please try again.");
+                    }
+                } catch (error) {
+                    console.error("Error fetching address:", error);
+                    alert("An error occurred while fetching the address. Please try again.");
+                }
+            },
+            function (error) {
+                let errorMessage = "Unable to retrieve your location.";
+                switch (error.code) {
+                    case error.PERMISSION_DENIED:
+                        errorMessage = "Permission denied. Please allow location access.";
+                        break;
+                    case error.POSITION_UNAVAILABLE:
+                        errorMessage = "Position unavailable. Please try again later.";
+                        break;
+                    case error.TIMEOUT:
+                        errorMessage = "Request timed out. Please try again.";
+                        break;
+                    default:
+                        errorMessage = "An unknown error occurred.";
+                }
+                alert(errorMessage);
+            },
+            {
+                enableHighAccuracy: true,
+                timeout: 10000,
+                maximumAge: 0,
+            }
+        );
+    }
+
+</script>
+{% endblock %}

@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='logo2.png') }}" type="image/x-icon">
+    <title>ServiceSathi - Your Trusted Partner for Home Services</title>
+    <meta name="description"
+        content="ServiceSathi connects you with skilled professionals for all your home service needs like plumbing, electrical work, carpentry, and more. Get reliable, verified laborers and secure payments for a hassle-free experience.">
+    <meta name="keywords"
+        content="ServiceSathi, home services, skilled laborers, plumbers, electricians, carpenters, service platform, trusted home help, secure payments, home repairs, maintenance services">
+
+    <meta property="og:title" content="ServiceSathi - Your Trusted Partner for Home Services">
+    <meta property="og:description"
+        content="ServiceSathi connects you with trusted and verified professionals for home repairs and maintenance. Get quality service with secure payments and hassle-free communication.">
+    <meta property="og:image" content="{{ url_for('static', filename='logo2.png') }}">
+    <meta property="og:url" content="https://servicesathi.onrender.com/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="ServiceSathi">
+    <meta property="og:locale" content="en_US">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="ServiceSathi - Your Go-To Home Services Platform">
+    <meta name="twitter:description"
+        content="Looking for reliable home services? ServiceSathi connects you with trusted laborers for all your home maintenance needs like plumbing, electrical, and more.">
+    <meta name="twitter:image" content="{{ url_for('static', filename='logo2.png') }}">
+
+    <script type="application/ld+json">
+    {
+        "@context": "http://schema.org",
+        "@type": "Organization",
+        "name": "ServiceSathi",
+        "url": "https://servicesathi.onrender.com/",
+        "logo": "{{ url_for('static', filename='logo2.png') }}",
+        "description": "ServiceSathi is a platform that connects users with skilled laborers for home service needs, ensuring reliable service and secure payments.",
+        "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "Gujarat",
+            "addressCountry": "IN"
+        },
+        "sameAs": [
+            "https://twitter.com/ServiceSathi",
+            "https://www.facebook.com/ServiceSathi"
+        ]
+    }
+</script>
+
+    <link rel="canonical" href="https://servicesathi.onrender.com/">
+    <meta name="robots" content="index, follow">
+    <meta name="revisit-after" content="7 days">
+    <meta name="rating" content="General">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="google-adsense-account" content="ca-pub-9877839152732215">
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9877839152732215"
+        crossorigin="anonymous"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .container {
+            flex: 1;
+        }
+
+        .navbar {
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .hero {
+            position: relative;
+            background: url("{{ url_for('static', filename='solvelt-hero.jpg') }}") no-repeat center center;
+            background-size: cover;
+            color: white;
+            padding: 60px 0;
+            text-align: center;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .hero::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            border-radius: 5px;
+            z-index: 1;
+        }
+
+        .hero h1,
+        .hero p {
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero .btn {
+            position: relative;
+            z-index: 2;
+            margin-top: 20px;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: bold;
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+        }
+
+        footer ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        footer ul li {
+            margin-bottom: 10px;
+        }
+
+        footer a {
+            color: #333;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        footer h5 {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+        }
+
+        footer .footer-links {
+            text-align: left;
+        }
+
+        .blink {
+            animation: blink-animation 1s steps(5, start) infinite;
+        }
+
+        @keyframes blink-animation {
+            50% {
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light bg-light shadow-sm fixed-top">
+        <div class="container">
+
+            <a class="navbar-brand" href="{{ url_for('home') }}">
+                <img src="{{ url_for('static', filename='logo2.png') }}" alt="ServiceSathi" style="height: 50px;">
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+
+                    <li class="nav-item">
+                        <a class="nav-link px-3 py-2 rounded-lg" href="{{ url_for('home') }}">Home</a>
+                    </li>
+
+                    {% if current_user.is_authenticated %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle px-3 py-2 rounded-lg" href="#" id="groupsDropdown"
+                            role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Services
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="groupsDropdown">
+                            <li><a class="dropdown-item" href="{{ url_for('create_group') }}">Create Group</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('group_list') }}">Join Group</a></li>
+                        </ul>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link px-3 py-2 rounded-lg" href="{{ url_for('subscribe') }}">Get Premium</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link px-3 py-2 rounded-lg"
+                            href="{{ url_for('profile', user_id=current_user.id) }}">Profile</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link px-3 py-2 rounded-lg" href="{{ url_for('users_list') }}">User List</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link px-3 py-2 rounded-lg {% if current_user.is_authenticated and unread_count > 0 %} text-danger {% endif %}"
+                            href="{{ url_for('notifications') }}">
+                            Notifications
+                            {% if unread_count > 0 %}
+                            <span class="badge bg-danger rounded-circle position-absolute"
+                                style="top: -5px; right: -5px; font-size: 0.8em;">
+                                {{ unread_count }}
+                            </span>
+                            {% endif %}
+                        </a>
+                    </li>
+
+                    {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link px-3 py-2 rounded-lg" href="{{ url_for('login') }}">Login</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link px-3 py-2 rounded-lg" href="{{ url_for('register') }}">Register</a>
+                    </li>
+                    {% endif %}
+
+                    <li class="nav-item">
+                        <a class="nav-link px-3 py-2 rounded-lg" href="{{ url_for('admin_dashboard') }}">Admin</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <style>
+        /* General Styling */
+        .navbar {
+            font-family: 'Roboto', sans-serif;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Navbar Links Styling */
+        .navbar-nav .nav-item .nav-link {
+            color: #333;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .navbar-nav .nav-item .nav-link:hover,
+        .navbar-nav .nav-item .nav-link:focus {
+            color: #ffcb05;
+            border-radius: 20px;
+            background-color: rgba(255, 203, 5, 0.2);
+        }
+
+        /* Badge (Notifications) Styling */
+        .badge {
+            font-size: 0.75rem;
+            padding: 0.3rem 0.6rem;
+        }
+
+        /* Dropdown Menu Styling */
+        .dropdown-menu {
+            background-color: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .dropdown-item {
+            color: #555;
+            transition: background-color 0.3s ease;
+        }
+
+        .dropdown-item:hover {
+            background-color: rgba(255, 203, 5, 0.1);
+        }
+
+        /* Mobile Responsive Styling */
+        .navbar-collapse {
+            text-align: right;
+        }
+
+        @media (max-width: 991px) {
+            .navbar-nav .nav-item .nav-link {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+
+    <div class="container mt-5" style="padding-top: 70px;">
+
+        <div class="hero bg-light text-center py-5">
+            <div class="container text-center text-white">
+                <h1 class="display-4 fw-bold mb-4">
+                    Welcome to <span class="text-primary">ServiceSathi</span>
+                </h1>
+
+                <div class="mt-4">
+                    <p class="h5 mb-4">
+                        Your trusted platform for connecting with skilled professionals for all your home service needs.
+                        From plumbing to electrical work, we’ve got you covered.
+                    </p>
+                    <p class="h5 mb-4">
+                        Get your home service needs sorted! Post a job and connect with verified, skilled laborers today
+                        for quality and reliable service.
+                    </p>
+
+                </div>
+            </div>
+
+        </div>
+
+        <style>
+            .btn-group-vertical .btn {
+                width: 100%;
+                transition: all 0.3s ease;
+            }
+
+            .btn-group-vertical .btn:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            }
+
+            .hero h1 a {
+                text-decoration: none;
+            }
+
+            .hero h1 a:hover {
+                color: #ffcb05;
+            }
+
+            .hero p {
+                font-size: 1.25rem;
+            }
+
+
+            @media (max-width: 768px) {
+                .hero h1 {
+                    font-size: 2.5rem;
+                }
+
+                .hero p {
+                    font-size: 1rem;
+                }
+            }
+        </style>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="alert alert-info" role="alert">
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message|safe }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </div>
+
+    <div class="position-fixed bottom-0 end-0 m-3" style="z-index: 1050;">
+        <div class="dropdown">
+            <a class="btn btn-primary rounded-circle p-3 d-flex align-items-center justify-content-center position-relative shadow"
+                href="#" id="notificationDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false"
+                onclick="hideNotificationCount()">
+                <i class="fas fa-bell fa-lg"></i>
+                {% if unread_count > 0 %}
+                <span id="notificationCount"
+                    class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                    {{ unread_count }}
+                </span>
+                {% endif %}
+            </a>
+
+            <ul class="dropdown-menu dropdown-menu-end p-2" aria-labelledby="notificationDropdown" max-height: 400px;
+                overflow-y: auto;">
+                <li class="dropdown-header fw-bold text-primary"><a href="{{ url_for('notifications') }}"
+                        class="see-more-link text-primary" style="text-decoration: none; font-weight: bold;">
+                        See Complete Notifications
+                    </a></li>
+                <hr class="my-1">
+
+                {% if notifications %}
+                {% for notification in notifications %}
+                <li class="mb-2">
+                    {% if notification.notification_type == "login_alert" %}
+                    <a class="dropdown-item d-flex justify-content-between align-items-center"
+                        href="{{ url_for('change_password') }}">
+                        <div>
+                            <strong>Security Alert:</strong> New login detected.
+                        </div>
+                    </a>
+                    {% elif notification.notification_type == "follow" %}
+                    <a class="dropdown-item" href="{{ url_for('user_profile', user_id=notification.sender_id) }}">
+                        <strong>{{ notification.sender.username }}</strong> started following you.
+                    </a>
+                    {% elif notification.notification_type == "profile_view" %}
+                    <a class="dropdown-item" href="{{ url_for('user_profile', user_id=notification.sender_id) }}">
+                        <strong>{{ notification.sender.username }}</strong> viewed your profile.
+                    </a>
+                    {% elif notification.message_id is not none %}
+                    <a class="dropdown-item" href="{{ url_for('chat', user_id=notification.sender_id) }}">
+                        <strong>{{ notification.sender.username }}</strong> sent you a message: "{{
+                        notification.message.content }}"
+                    </a>
+                    {% elif notification.notification_type == "password_reset" %}
+                    <a class="dropdown-item" href="{{ url_for('login') }}">
+                        <strong>Password Reset:</strong> Your password has been successfully reset.
+                    </a>
+                    {% elif notification.notification_type == "admin_promotion" %}
+                    <a class="dropdown-item" href="{{ url_for('group_list') }}">
+                        <strong>Admin Promotion:</strong> {{ notification.msg }}
+                    </a>
+                    {% elif notification.notification_type == "admin_demotion" %}
+                    <a class="dropdown-item" href="{{ url_for('group_list') }}">
+                        <strong>Admin Demotion:</strong> {{ notification.msg }}
+                    </a>
+                    {% elif notification.notification_type == "join_request" %}
+                    <a class="dropdown-item" href="{{ url_for('group_list') }}">
+                        <strong>Join Request:</strong> {{ notification.msg }}
+                    </a>
+                    {% elif notification.notification_type == "approval" %}
+                    <a class="dropdown-item" href="{{ url_for('group_list') }}">
+                        <strong>Approval:</strong> {{ notification.msg }}
+                    </a>
+                    {% elif notification.notification_type == "rejection" %}
+                    <a class="dropdown-item" href="{{ url_for('group_list') }}">
+                        <strong>Rejection:</strong> {{ notification.msg }}
+                    </a>
+                    {% elif notification.notification_type == "group_message" %}
+                    <a class="dropdown-item" href="{{ url_for('group_list') }}">
+                        <strong>Group Message:</strong> {{ notification.msg }}
+                    </a>
+                    {% endif %}
+                </li>
+                {% endfor %}
+                {% else %}
+                <li><a class="dropdown-item text-center">No notifications available.</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+
+    <style>
+        .btn-primary.rounded-circle {
+            width: 60px;
+            height: 60px;
+            font-size: 1.5rem;
+        }
+
+        .dropdown-menu {
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .badge {
+            font-size: 0.8rem;
+            padding: 0.5em;
+        }
+
+        .dropdown-item {
+            align-items: center;
+            border-radius: 0.5rem;
+            transition: background-color 0.2s;
+        }
+
+        .dropdown-item:hover {
+            background-color: #f8f9fa;
+        }
+    </style>
+    <script>
+        function hideNotificationCount() {
+            var notificationCount = document.getElementById('notificationCount');
+            if (notificationCount) {
+                notificationCount.style.display = 'none';
+                sessionStorage.setItem('notificationHidden', 'true');
+            }
+        }
+
+        document.getElementById('notificationIcon').addEventListener('click', function () {
+            hideNotificationCount();
+        });
+    </script>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/5.1.3/js/bootstrap.bundle.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <div class="container mt-5">
+        <div class="alert alert-info custom-subscription-alert">
+            <div class="text-center">
+                <h4 class="alert-heading font-weight-bold">Unlock Premium Home Services with ServiceSathi Subscription
+                </h4>
+                <p class="lead">
+                    Gain exclusive access to premium features, faster services, and enhanced support with our
+                    subscription.
+                    Take your home service experience to the next level today!
+                </p>
+            </div>
+
+            <div class="row mt-4">
+                <div class="col-md-6">
+                    <h4 class="font-weight-bold text-primary">Exclusive Features for Users</h4>
+                    <ul class="custom-benefits-list">
+                        <li><strong>🔧 Priority Service Requests</strong> – Get quicker access to top-rated
+                            professionals for your home needs.</li>
+                        <li><strong>💬 In-App Chat Support</strong> – Direct communication with experts to clarify your
+                            requirements.</li>
+                        <li><strong>💰 Discounted Rates</strong> – Enjoy exclusive discounts on services for
+                            subscribers.</li>
+                        <li><strong>🔍 Verified Professionals</strong> – Access a pool of thoroughly vetted and skilled
+                            laborers.</li>
+                        <li><strong>📅 Schedule Services at Your Convenience</strong> – Book services based on your
+                            preferred time and availability.</li>
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <h4 class="font-weight-bold text-primary">Special Benefits for Laborers</h4>
+                    <ul class="custom-benefits-list">
+                        <li><strong>🔑 Priority Job Listings</strong> – Get featured on top job requests for faster work
+                            opportunities.</li>
+                        <li><strong>📈 Professional Growth Dashboard</strong> – Track your earnings, ratings, and job
+                            history.</li>
+                        <li><strong>💸 Increased Earning Potential</strong> – Gain more work opportunities with
+                            higher-paying premium jobs.</li>
+                        <li><strong>🔧 Access to Exclusive Service Requests</strong> – Receive job requests from users
+                            who need immediate help.</li>
+                        <li><strong>🛠️ Enhanced Profile Visibility</strong> – Stand out to users with premium profile
+                            placement.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <p class="lead">
+                    Don’t miss out on the opportunity to enjoy faster, more reliable home services. Subscribe today and
+                    experience premium service at your fingertips.
+                </p>
+                <a href="{{ url_for('subscribe') }}" class="btn btn-danger btn-lg custom-subscribe-btn">Subscribe
+                    Now</a>
+            </div>
+
+            <h4 class="text-center mt-5">Already a Subscriber? Enjoy unlimited access to all premium features and
+                exclusive benefits!</h4>
+        </div>
+    </div>
+
+    <style>
+        .custom-subscription-alert {
+            background-color: #f5f8fb;
+            border-color: #76c7f3;
+            color: #2b3d56;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .alert-heading {
+            font-size: 2.5rem;
+            color: #003366;
+        }
+
+        .font-weight-bold {
+            font-weight: bold;
+        }
+
+        .custom-benefits-list {
+            list-style-type: none;
+            padding: 0;
+            margin-top: 20px;
+        }
+
+        .custom-benefits-list li {
+            padding-left: 25px;
+            position: relative;
+            font-size: 1.1rem;
+            line-height: 1.7;
+        }
+
+        .custom-benefits-list li::before {
+            content: "✔";
+            color: #4e8d93;
+            position: absolute;
+            left: 0;
+            font-size: 1.6rem;
+            top: 0;
+        }
+
+        .custom-subscribe-btn {
+            background-color: #f44336;
+            border: none;
+            color: white;
+            padding: 15px 35px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            transition: background-color 0.3s ease;
+        }
+
+        .custom-subscribe-btn:hover {
+            background-color: #d32f2f;
+        }
+
+        h4 {
+            color: #33691e;
+            font-size: 1.5rem;
+        }
+
+        .lead {
+            font-size: 1.3rem;
+            line-height: 1.8;
+            color: #455a64;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+    </style>
+
+    <footer class="pt-4 text-center">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-10 mb-3">
+                    <h5>ServiceSathi</h5>
+                    <p>Empowering Homes, Enabling Professionals. Bridge the gap between users and trusted home service
+                        experts for a seamless experience.</p>
+                </div>
+                <hr>
+                <div class="col-lg-2 mb-3">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="{{ url_for('home') }}">Home</a></li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('posts') }}">Update</a>
+                        </li>
+                        <li><a href="{{ url_for('our_team') }}">Team</a></li>
+                        {% if current_user.is_authenticated %}
+                        <li><a href="{{ url_for('subscribe') }}">Get Premium</a></li>
+                        {% endif %}
+                        <li><a href="{{ url_for('admin_dashboard') }}">Admin</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-2 mb-3">
+                    <h5>Help & Support</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="{{ url_for('contact') }}">Support</a></li>
+                        <li><a href="{{ url_for('faq') }}">FAQ</a></li>
+                        <li><a href="{{ url_for('terms_conditions') }}">Policies</a></li>
+                        <li><a href="{{ url_for('privacy_policy') }}">Privacy</a></li>
+                        <li><a href="{{ url_for('about') }}">About Us</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-2 mb-3">
+                    <h5>User Section</h5>
+                    <ul class="list-unstyled">
+                        {% if current_user.is_authenticated %}
+                        <li><a href="{{ url_for('profile', user_id=current_user.id) }}">Profile</a></li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('users_list') }}">Users</a>
+                        </li>
+                        <li><a href="{{ url_for('edit_profile') }}">Edit Profile</a></li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if current_user.is_authenticated and unread_count > 0 %} text-danger blink {% endif %}"
+                                href="{{ url_for('notifications') }}">
+                                Notifications
+                                {% if current_user.is_authenticated %}
+                                {% if unread_count > 0 %}
+                                <span class="badge bg-danger"
+                                    style="border-radius: 50%; width: 1em; height: 1em; display: inline-block;">
+                                </span>
+                                {% endif %}
+                                {% endif %}
+                            </a>
+                        </li>
+                        <li><a href="{{ url_for('chatbot') }}">ChatBot</a></li>
+                        {% else %}
+                        <li><a href="{{ url_for('login') }}">Login</a></li>
+                        <li><a href="{{ url_for('register') }}">Register</a></li>
+                        {% endif %}
+                    </ul>
+                </div>
+
+                {% if current_user.is_authenticated %}
+                <div class="col-lg-2 mb-3">
+                    <h5>Profile Section</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="{{ url_for('change_password') }}">Change Password</a></li>
+                        <li>
+                            <a class="nav-link" href="{{ url_for('forgot_password') }}">Forget Passowrd</a>
+                        </li>
+                        <li><a href="{{ url_for('verify_account') }}">Verify Account</a></li>
+                        <li><a href="{{ url_for('create_group') }}">Create Group</a></li>
+                        <li><a href="{{ url_for('group_list') }}">Join Groups</a></li>
+                    </ul>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <hr class="my-4">
+
+        <div class="text-center">
+            <span>&copy; 2025 ServiceSathi. All rights reserved.</span><br>
+            <span class="text-muted">Total Service: {{ total_users }}</span><br>
+            <span class="text-muted">Last updated: January 26, 2025</span>
+        </div>
+        </div>
+    </footer>
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

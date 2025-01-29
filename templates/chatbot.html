@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-lg">
+                <div class="card-header text-center bg-primary text-white">
+                    <h4 class="mb-0">ChatBot</h4>
+                </div>
+                <div class="card-body">
+                    <div id="chatContainer" class="mb-3"
+                        style="height: 400px; overflow-y: auto; border: 1px solid #ccc; border-radius: 0.25rem; padding: 10px; background-color: #f9f9f9;">
+                    </div>
+                    <form method="POST" action="#" id="chatForm">
+                        <div class="input-group mb-3">
+                            <input type="text" class="form-control" id="userMessage" name="message"
+                                placeholder="Type your message..." required>
+                            <button type="submit" class="btn btn-primary" id="sendButton">Send</button>
+                        </div>
+                    </form>
+                    <div id="loadingIndicator" class="spinner-border text-primary" role="status"
+                        style="display: none; margin-top: 10px;">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const qaPairs = {
+        "hello": "Hi there! How can I assist you with your home service needs today?",
+        "hi": "Hello! How can I help you with your service request?",
+        "hey": "Hey! What home service can I assist you with?",
+        "how are you?": "I'm just a bot, but thank you for asking! How can I assist you today?",
+        "how's it going?": "I'm here to help! What home service do you need?",
+        "what is your name?": "I am ServiceSathi, your go-to platform for reliable home services.",
+        "bye": "Goodbye! Have a wonderful day and feel free to reach out anytime!",
+        "see you later": "See you soon! Don’t hesitate to contact us again for home services.",
+        "help": "Sure! How can I assist you with your home service needs?",
+
+        "good morning": "Good morning! How can I help you with your home service request today?",
+        "good afternoon": "Good afternoon! What service can I assist you with today?",
+        "good evening": "Good evening! How can I provide the service you're looking for?",
+
+        "how to book a service?": "To book a service, visit our service booking page, choose the service you need, and schedule a time.",
+        "can I book multiple services at once?": "Yes, you can book multiple services, just select each service separately during booking.",
+        "what types of services can I book?": "You can book services like cleaning, plumbing, electrical, carpentry, and more.",
+        "how to cancel a service booking?": "To cancel a booking, go to your 'Bookings' section and select the service you want to cancel.",
+        "how to reschedule a service booking?": "To reschedule, visit your booking details and select the 'Reschedule' option.",
+        "how to check the status of my service request?": "You can check the status of your service request in your 'My Services' section.",
+        "what happens after I book a service?": "After booking, a service professional will confirm the booking and arrive at the scheduled time.",
+
+        "how to register on ServiceSathi?": "To register, visit our registration page, fill in your details, and submit the form.",
+        "how to update my profile?": "To update your profile, go to your account settings and edit your personal details.",
+        "how to change my password?": "To change your password, go to your profile settings and select 'Change Password'.",
+        "how to change my email address?": "To change your email, go to your profile settings and update your email address.",
+        "how to view my service history?": "You can view your service history under the 'My Services' section of your profile.",
+        "how to delete my account?": "To delete your account, please contact ServiceSathi support for further assistance.",
+
+        "what are favorites?": "Favorites are the services or professionals you’ve saved for quick access later.",
+        "how to view favorites?": "You can view your favorites in the 'Favorites' section of your profile.",
+        "how to add a service to favorites?": "To add a service to your favorites, click the heart icon next to the service.",
+        "how to remove a service from favorites?": "To remove a service, click the heart icon again.",
+        "how to request a service?": "You can request a service by visiting the service request page and selecting the service you need.",
+        "how to provide feedback on a service?": "After your service is completed, you can leave feedback directly on the service provider’s profile.",
+
+        "how to contact support?": "To contact support, visit the support page and submit your inquiry via the contact form.",
+        "how to report an issue?": "To report an issue, please fill out the report form in the help section.",
+        "what are the service guidelines?": "Service guidelines define the standards for service providers and users. You can view them on the service guidelines page.",
+        "how to give feedback?": "We value your feedback! Please provide it through the feedback form in your account settings.",
+        "how to request a feature?": "To request a feature, submit a request via the 'Feature Request' form in the help section.",
+        "how to check my service request status?": "You can check your service request status in the 'My Services' section of your profile.",
+
+        "what are notifications?": "Notifications alert you about updates related to your service requests, bookings, and account.",
+        "what is the dashboard?": "The dashboard shows an overview of your service requests, upcoming bookings, and notifications.",
+        "how to manage subscriptions?": "To manage your subscriptions, go to your profile settings under 'Subscriptions'.",
+        "how to log out?": "You can log out by clicking the 'Log Out' button in your profile menu.",
+        "how to find a specific service?": "You can find a specific service using the search bar at the top of the page.",
+        "how to reset my password?": "To reset your password, click 'Forgot Password?' on the login page and follow the instructions.",
+        "can I recover deleted service bookings?": "Unfortunately, once a booking is deleted, it cannot be recovered. Please double-check before deleting.",
+        "how to change my profile picture?": "To change your profile picture, go to your profile settings and upload a new photo.",
+        "how to download service details?": "To download service details, click the download button on the service booking page.",
+        "how to change language settings?": "You can change the language settings under 'Account Preferences' in your profile.",
+        "what should I do if I forget my password?": "If you forget your password, click on 'Forgot Password?' on the login page and follow the instructions.",
+        "what is the privacy policy?": "You can view our privacy policy on the 'Privacy Policy' page.",
+        "what are the terms and conditions?": "You can view our terms and conditions on the 'Terms & Conditions' page.",
+        "how to customize notification settings?": "You can customize your notification settings in the 'Notifications' section of your profile.",
+        "how to link my social media accounts?": "To link your social media accounts, go to your profile settings and select 'Social Media Accounts'.",
+        "how to report a bug?": "To report a bug, fill out the bug report form in the help section.",
+        "what to do if I encounter a technical issue?": "If you encounter a technical issue, contact support for immediate assistance.",
+        "how to log in with social media?": "To log in with social media, click the respective social media button on the login page.",
+        "can I delete my favorites?": "Yes, you can delete favorites from your profile's favorites section.",
+        "how to enable two-factor authentication?": "To enable two-factor authentication, go to your account's 'Security Settings' and follow the steps.",
+        "how to manage permissions for shared resources?": "You can manage permissions for shared resources in the 'Resource Settings' section.",
+        "can I schedule service requests?": "Currently, scheduling service requests is not supported, but you can book services anytime.",
+        "how to check if my booking is confirmed?": "You can check the booking status in the 'My Bookings' section of your profile.",
+        "how to report inappropriate service content?": "To report inappropriate service content, click the report button next to the service in question.",
+        "how to refresh the page?": "You can refresh the page by pressing F5 or using the refresh button on your browser."
+    };
+
+    document.getElementById('chatForm').addEventListener('submit', function (event) {
+        event.preventDefault();
+        let userMessage = document.getElementById('userMessage').value.trim().toLowerCase();
+
+        const chatContainer = document.getElementById('chatContainer');
+        chatContainer.innerHTML += '<div class="text-end mb-2"><strong>You:</strong> <span>' + userMessage + '</span></div>';
+
+        document.getElementById('userMessage').value = '';
+
+        document.getElementById('loadingIndicator').style.display = 'inline-block';
+        document.getElementById('sendButton').disabled = true;
+
+        setTimeout(function () {
+            const botResponse = qaPairs[userMessage] || "I'm sorry, I don't understand that.";
+            chatContainer.innerHTML += '<div class="text-start mb-2"><strong>Chatbot:</strong> <span>' + botResponse + '</span></div>';
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+            document.getElementById('loadingIndicator').style.display = 'none';
+            document.getElementById('sendButton').disabled = false;
+        }, 1000);
+    });
+</script>
+{% endblock %}

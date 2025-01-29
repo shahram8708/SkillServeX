@@ -1,0 +1,274 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="text-center mb-4">Subscription Plans</h2>
+
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header text-center">
+                    <h4>1 Month</h4>
+                    <p>₹100</p>
+                </div>
+                <div class="card-body text-center">
+                    <img src="{{ url_for('static', filename='images/1_month.jpg') }}" alt="1 Month Plan"
+                        class="img-fluid mb-3" id="planImage1">
+                    <button class="btn btn-primary" onclick="selectPlan('1 Month', 100, 'planImage1')">Select
+                        Plan</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header text-center">
+                    <h4>3 Months</h4>
+                    <p>₹250</p>
+                </div>
+                <div class="card-body text-center">
+                    <img src="{{ url_for('static', filename='images/3_months.jpg') }}" alt="3 Month Plan"
+                        class="img-fluid mb-3" id="planImage2">
+                    <button class="btn btn-primary" onclick="selectPlan('3 Months', 250, 'planImage2')">Select
+                        Plan</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header text-center">
+                    <h4>6 Months</h4>
+                    <p>₹450</p>
+                </div>
+                <div class="card-body text-center">
+                    <img src="{{ url_for('static', filename='images/6_months.jpg') }}" alt="6 Month Plan"
+                        class="img-fluid mb-3" id="planImage3">
+                    <button class="btn btn-primary" onclick="selectPlan('6 Months', 450, 'planImage3')">Select
+                        Plan</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header text-center">
+                    <h4>1 Year</h4>
+                    <p>₹800</p>
+                </div>
+                <div class="card-body text-center">
+                    <img src="{{ url_for('static', filename='images/1_year.jpg') }}" alt="1 Year Plan"
+                        class="img-fluid mb-3" id="planImage4">
+                    <button class="btn btn-primary" onclick="selectPlan('1 Year', 800, 'planImage4')">Select
+                        Plan</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header text-center">
+                    <h4>Lifetime</h4>
+                    <p>₹1500</p>
+                </div>
+                <div class="card-body text-center">
+                    <img src="{{ url_for('static', filename='images/lifetime.jpg') }}" alt="Lifetime Plan"
+                        class="img-fluid mb-3" id="planImage5">
+                    <button class="btn btn-primary" onclick="selectPlan('Lifetime', 1500, 'planImage5')">Select
+                        Plan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="paymentSection" class="mt-5" style="display: none;">
+        <div class="card">
+            <div class="card-header">
+                <h4>Payment Details</h4>
+            </div>
+            <div class="card-body">
+                <h5>You have selected <span id="selectedPlan"></span> plan.</h5>
+                <p>Amount: ₹<span id="selectedAmount"></span></p>
+
+                <form method="POST" action="{{ url_for('process_payment') }}">
+                    <input type="hidden" name="subscription_type" id="subscriptionType">
+
+                    <div class="mb-3">
+                        <label for="transactionNumber" class="form-label">Transaction Number</label>
+                        <input type="text" class="form-control" id="transactionNumber" name="transaction_number"
+                            required>
+                    </div>
+
+                    <button type="submit" class="btn btn-success">Submit Payment</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container mt-5">
+    <div class="instruction-section">
+        <div class="card shadow-sm">
+            <div class="card-header bg-info text-white">
+                <h4 class="text-center">How to Subscribe and Make a Payment</h4>
+            </div>
+            <div class="card-body">
+                <h5>Follow these easy steps to get started:</h5>
+                <ol>
+                    <li><strong>Select a Plan:</strong> Choose a subscription plan from the available options. Each plan
+                        is priced differently based on the duration.</li>
+                    <li><strong>Scan the QR Code:</strong> Once you have selected a plan, a QR code will appear. Use
+                        your phone or any QR scanner to scan the code. This will redirect you to the payment gateway.
+                    </li>
+                    <li><strong>Make Payment:</strong> After scanning the QR code, complete the payment process on the
+                        payment gateway. Ensure that the payment is successful and save the transaction number.</li>
+                    <li><strong>Enter the Transaction Number:</strong> After completing the payment, you need to enter
+                        the transaction number in the provided field. This number will be cross-verified to ensure that
+                        the payment is completed.</li>
+                    <li><strong>Submit:</strong> Once you have entered the correct transaction number, click on the
+                        'Submit Payment' button to complete your subscription process.</li>
+                </ol>
+
+                <div class="alert alert-warning mt-4">
+                    <h5>Important Notes:</h5>
+                    <ul>
+                        <li>Make sure you enter the correct transaction number to avoid any issues during verification.
+                        </li>
+                        <li>If you face any issues during the payment process, please contact our support team for
+                            assistance.</li>
+                        <li>After completing your payment, you will gain access to all the premium features as described
+                            in the subscription benefits.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .instruction-section {
+        margin-top: 50px;
+    }
+
+    .instruction-section .card {
+        background-color: #f7f8fa;
+        border: 1px solid #ddd;
+    }
+
+    .instruction-section .card-header {
+        font-size: 1.25rem;
+        font-weight: bold;
+    }
+
+    .instruction-section .card-body {
+        padding: 20px;
+    }
+
+    .instruction-section .alert-warning {
+        background-color: #fff3cd;
+        border-color: #ffeeba;
+        color: #856404;
+        border-radius: 8px;
+        padding: 15px;
+    }
+
+    ol {
+        font-size: 1.1rem;
+        line-height: 1.6;
+    }
+
+    ol li {
+        margin-bottom: 15px;
+    }
+
+    h5 {
+        font-weight: bold;
+        color: #004085;
+    }
+</style>
+
+<div class="container mt-5">
+    <div class="alert alert-info">
+        <h4 class="alert-heading text-center">Why Should You Subscribe to ServiceSathi?</h4>
+        <p>
+            Unlock the full potential of ServiceSathi with our premium subscription. Enjoy exclusive benefits, faster
+            services, and enhanced support for both users and laborers:
+        </p>
+        <ul>
+            <li><strong>Priority Service Requests</strong> – Get quicker access to top-rated professionals for your home
+                needs.</li>
+            <li><strong>In-App Chat Support</strong> – Direct communication with experts to clarify your requirements
+                and resolve issues fast.</li>
+            <li><strong>Discounted Rates</strong> – Enjoy exclusive discounts on a variety of services for subscribers.
+            </li>
+            <li><strong>Verified Professionals</strong> – Access a pool of skilled and thoroughly vetted laborers for
+                peace of mind.</li>
+            <li><strong>Schedule Services at Your Convenience</strong> – Book services according to your preferred time
+                and availability.</li>
+        </ul>
+
+        <h5><strong>Special Benefits for Laborers:</strong></h5>
+        <ul>
+            <li><strong>Priority Job Listings</strong> – Get featured on top job requests for faster work opportunities.
+            </li>
+            <li><strong>Professional Growth Dashboard</strong> – Track your earnings, ratings, and job history for
+                continuous improvement.</li>
+            <li><strong>Increased Earning Potential</strong> – Gain access to higher-paying premium jobs for better
+                earnings.</li>
+            <li><strong>Access to Exclusive Service Requests</strong> – Receive job requests from users who need
+                immediate help.</li>
+            <li><strong>Enhanced Profile Visibility</strong> – Stand out to users with premium profile placement.</li>
+        </ul>
+
+        <p>
+            Don’t miss out on the opportunity to enjoy faster, more reliable home services. Subscribe today and
+            experience premium service at your fingertips!
+        </p>
+
+        <h5 class="text-center"><strong>Already a Subscriber?</strong> Enjoy unlimited access to all premium features
+            and exclusive benefits!</h5>
+
+        <h5 class="text-center">Upgrade your experience today by choosing a subscription plan!</h5>
+    </div>
+</div>
+
+<style>
+    .alert-info {
+        background-color: #eaf7ff;
+        border-color: #cce5ff;
+        color: #31708f;
+        border-radius: 8px;
+        padding: 20px;
+    }
+
+    .alert-heading {
+        font-size: 1.5rem;
+        color: #004085;
+    }
+
+    h5 {
+        font-size: 1.2rem;
+        color: #004085;
+        margin-top: 20px;
+        font-weight: bold;
+    }
+</style>
+
+</style>
+
+<script>
+    function selectPlan(planName, amount, imageId) {
+        document.getElementById('paymentSection').style.display = 'block';
+        document.getElementById('selectedPlan').innerText = planName;
+        document.getElementById('selectedAmount').innerText = amount;
+        document.getElementById('subscriptionType').value = planName;
+        let planImages = document.querySelectorAll('.img-fluid');
+        planImages.forEach(image => {
+            image.style.display = 'none';
+        });
+        document.getElementById(imageId).style.display = 'block';
+    }
+
+</script>
+
+{% endblock %}
