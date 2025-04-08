@@ -1,10 +1,32 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="row mt-4">
+
+<style>
+    .search-filter-group .form-control {
+        border-radius: 10px;
+        border: 2px solid rgba(0, 123, 255, 0.3);
+        transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .search-filter-group .form-control:focus {
+        border-color: rgba(0, 123, 255, 0.6);
+        box-shadow: 0 0 8px rgba(0, 123, 255, 0.3);
+    }
+
+    
+    .search-filter-group select.form-control {
+        background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg viewBox='0 0 4 5' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M2 0L0 2h4L2 0zM2 5L0 3h4l-2 2z' fill='%236c757d'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 0.75rem center;
+        background-size: 1em auto;
+    }
+</style>
+
+<div class="row mt-4 fade-in search-filter-group">
     <div class="col-md mb-3 mb-md-0">
-        <input type="text" id="searchInput" class="form-control"
-            placeholder="Search Labor Profiles by Username, Skills, or Address">
+        <input type="text" id="searchInput" class="form-control shadow-sm"
+            placeholder="Search Service Experts by Username, Skills, or Address">
     </div>
     <div class="col-md">
         <select id="skillSelect" class="form-control">
@@ -64,89 +86,236 @@
             <option value="Interior Design">Interior Design</option>
             <option value="Fashion Design">Fashion Design</option>
         </select>
-
     </div>
 </div>
-<br>
-<div class="card mb-4 shadow-lg border-0 rounded-4">
-    <div class="card-body">
-        <p class="text-center">
-            These labor profiles are shown based on the address you have provided. If this address is incorrect or you
-            need to
-            update it, please <a href="{{ url_for('edit_profile') }}" class="btn btn-outline-primary btn-sm">click
-                here</a> to
-            change your location.
-        </p>
 
+<br>
+<div class="card mb-4 shadow-lg border-0 rounded-4 fade-in"
+    style="background: linear-gradient(135deg, #f8f9fa, #e9ecef);">
+    <div class="card-body">
+        <p class="text-center fs-5">
+            These service expert profiles are shown based on the address you provided. If this address is incorrect or
+            needs updating, please
+            <a href="{{ url_for('edit_profile') }}" class="btn btn-outline-primary btn-sm ms-1">click here</a> to change
+            your location.
+        </p>
         {% if user.address %}
-        <p class="text-center text-muted">
+        <p class="text-center text-muted mt-3">
             <strong>Your Current Address:</strong> {{ user.address }}
         </p>
         {% else %}
-        <p class="text-center text-muted">
-            <strong>Your Address:</strong> Not Set. Please update your address to see the relevant labor profiles.
+        <p class="text-center text-muted mt-3">
+            <strong>Your Address:</strong> Not set. Please update your address to see the relevant service expert
+            profiles.
         </p>
         {% endif %}
     </div>
 </div>
 
 <br>
-<div id="noResultsMessage" class="text-muted" style="display:none;">No labor profiles available based on your search or
-    filter criteria.</div>
+
+<div id="noResultsMessage" class="text-muted text-center fs-6 fade-in" style="display: none;">
+    No service expert profiles available based on your search or filter criteria.
+</div>
 
 <div class="container py-5">
-    <h5 class="text-center mb-4 font-weight-bold">Available Labor Profiles (Within 5 km + Time Availability)</h5>
+    <h5 class="text-center mb-4 font-weight-bold">Local Service Experts (Within 5 km, Available Now)</h5>
+    {% if service_expert_profiles_time_filtered %}
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
 
-    {% if labor_profiles_time_filtered %}
-    <div class="row">
+    <style>
+        
+        body {
+            animation: backgroundAnim 10s ease infinite;
+            background-size: 400% 400%;
+        }
+
+        @keyframes backgroundAnim {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        
+        .service_expert-profile .card {
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+            border: none;
+            border-radius: 15px;
+            background: #fff;
+        }
+
+        .service_expert-profile .card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        
+        .fade-in {
+            animation: fadeIn 1.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        
+        .skills,
+        .address {
+            white-space: normal;
+            word-break: break-word;
+            overflow-wrap: break-word;
+            transition: color 0.3s ease;
+        }
+
+        .skills.toggleable:hover {
+            color: #0d6efd;
+        }
+
+        
+        .btn-spinner {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-spinner .spinner-border {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 1rem;
+            height: 1rem;
+            margin-top: -0.5rem;
+            margin-left: -0.5rem;
+            display: none;
+        }
+
+        .btn-spinner.loading .spinner-border {
+            display: inline-block;
+        }
+
+        
+        .btn-primary,
+        .btn-secondary,
+        .btn-warning {
+            transition: background-color 0.3s ease, transform 0.3s ease;
+        }
+
+        .btn-primary:hover,
+        .btn-secondary:hover,
+        .btn-warning:hover {
+            transform: translateY(-3px);
+        }
+
+        .row>* {
+            margin-right: 0 !important;
+            margin-left: 0 !important;
+            padding-right: 0 !important;
+            padding-left: 0 !important;
+        }
+    </style>
+
+    <div class="row fade-in">
         <div class="col-12">
-            <div class="scrollable-container" style="max-height: 500px; overflow-y: auto;">
-                <div class="row">
-                    {% for labor in labor_profiles_time_filtered %}
-                    <div class="col-lg-4 col-md-6 mb-4 labor-profile">
-                        <div class="card shadow-lg border-light rounded">
-                            <div class="card-body">
+            <div class="scrollable-container" style="overflow-x: auto; white-space: nowrap;">
+                <div class="row flex-nowrap">
+                    {% for service_expert in service_expert_profiles_time_filtered %}
+                    <div class="col-lg-4 col-md-6 mb-4 service_expert-profile"
+                        style="min-width: 300px; overflow: hidden;">
+                        <div class="card shadow-lg rounded h-100 d-flex flex-column">
+                            <div class="card-body d-flex flex-column justify-content-between">
+                                
                                 <div class="d-flex align-items-center mb-3">
-                                    <div class="ml-3">
-                                        <h6 class="card-title mb-0">{{ labor.username }}</h6>
-                                        <small class="text-muted">{{ labor.distance }} km away</small>
+                                    <i class="bi bi-person-circle fs-1 text-primary me-3"></i>
+                                    <div>
+                                        <h6 class="card-title mb-0">{{ service_expert.username }}</h6>
+                                        <small class="text-muted">{{ service_expert.distance }} km away</small>
                                     </div>
                                 </div>
-                                <p><strong>Skills:</strong> <span class="text-muted skills">{{ labor.skills | join(', ')
-                                        }}</span></p>
-                                <p><strong>Availability:</strong> {{ labor.availability }}</p>
-                                <p><strong>Per Hour Charge:</strong> ₹{{ labor.hourly_charge }}</p>
-                                <p><strong>Status: </strong><small class="text-info">{{ labor.status }}</small></p>
-                                <p class="address mb-3"><strong>Address:</strong> {{ labor.address }}</p>
-
+                                <p>
+                                    <strong><i class="bi bi-tools me-1"></i> Skills:</strong>
+                                    <span class="text-muted skills">{{ service_expert.skills | join(', ') }}</span>
+                                </p>
+                                <p>
+                                    <strong><i class="bi bi-calendar-check me-1"></i> Availability:</strong> {{
+                                    service_expert.availability }}
+                                </p>
+                                <p>
+                                    <strong><i class="bi bi-currency-rupee me-1"></i> Fixed Visit Charge:</strong> ₹{{
+                                    service_expert.hourly_charge }}
+                                </p>
+                                <p class="address mb-3">
+                                    <small class="text-muted"><i class="bi bi-info-circle-fill me-1 text-primary"></i> A
+                                        fixed visit charge will be collected. Additional charges may apply after
+                                        checking the actual work at your home.
+                                    </small>
+                                </p>
+                                <p>
+                                    <strong><i class="bi bi-info-circle me-1"></i> Request Status:</strong>
+                                    <span class="text-info">{{ service_expert.status }}</span>
+                                </p>
+                                <p class="address mb-3">
+                                    <strong><i class="bi bi-geo-alt me-1"></i> Address:</strong> {{
+                                    service_expert.address }}
+                                </p>
+                                
                                 <div class="text-center">
-                                    <a href="{{ url_for('user_profile', user_id=labor.id) }}"
-                                        class="btn btn-primary btn-sm mb-2">View Profile</a>
-                                    <button class="btn btn-secondary btn-sm mb-2"
-                                        onclick="copyProfileLink('{{ url_for('user_profile', user_id=labor.id, _external=True) }}')">Share
-                                        Profile</button>
-                                </div>
-
-                                {% if labor.show_button %}
-                                <form method="POST" action="{{ url_for('request_labor', labor_id=labor.id) }}">
-                                    <button type="submit" class="btn btn-warning btn-sm btn-block mt-3"
-                                        id="submitButton">
-                                        <span id="buttonText">Request Labor</span>
-                                        <span id="spinner" class="spinner-border spinner-border-sm d-none" role="status"
+                                    <a href="{{ url_for('user_profile', user_id=service_expert.id) }}"
+                                        class="btn btn-primary btn-sm mb-2">
+                                        <i class="bi bi-eye"></i> View Profile
+                                    </a>
+                                    <button class="btn btn-secondary btn-sm mb-2 btn-spinner"
+                                        onclick="copyProfileLink('{{ url_for('user_profile', user_id=service_expert.id, _external=True) }}', this)">
+                                        <span class="spinner-border spinner-border-sm" role="status"
                                             aria-hidden="true"></span>
+                                        <i class="bi bi-share"></i> Share Profile
+                                    </button>
+                                </div>
+                                
+                                {% if service_expert.show_button %}
+                                <form method="POST"
+                                    action="{{ url_for('request_service_expert', service_expert_id=service_expert.id) }}"
+                                    onsubmit="toggleSpinner(this.querySelector('button[type=submit]'))">
+                                    <textarea name="description" class="form-control mb-2" rows="3"
+                                        placeholder="Describe your issue or what needs to be done..."
+                                        required></textarea>
+                                    <button type="submit" class="btn btn-warning btn-sm btn-block btn-spinner">
+                                        <span class="spinner-border spinner-border-sm" role="status"
+                                            aria-hidden="true"></span>
+                                        Request Service Expert
                                     </button>
                                 </form>
-                                <script>
-                                    document.getElementById('requestLaborForm').addEventListener('submit', function () {
-                                        const submitButton = document.getElementById('submitButton');
-                                        const buttonText = document.getElementById('buttonText');
-                                        const spinner = document.getElementById('spinner');
-
-                                        submitButton.disabled = true;
-                                        buttonText.classList.add('d-none');
-                                        spinner.classList.remove('d-none');
-                                    });
-                                </script>
+                                {% else %}
+                                {% if service_expert.status in ['Canceled', 'Completed'] %}
+                                <form method="POST"
+                                    action="{{ url_for('request_service_expert', service_expert_id=service_expert.id) }}"
+                                    onsubmit="toggleSpinner(this.querySelector('button[type=submit]'))">
+                                    <textarea name="description" class="form-control mb-2" rows="3"
+                                        placeholder="Describe your issue or what needs to be done..."
+                                        required></textarea>
+                                    <button type="submit" class="btn btn-warning btn-sm btn-block btn-spinner">
+                                        <span class="spinner-border spinner-border-sm" role="status"
+                                            aria-hidden="true"></span>
+                                        Request Again
+                                    </button>
+                                </form>
+                                {% endif %}
                                 {% endif %}
                             </div>
                         </div>
@@ -156,9 +325,56 @@
             </div>
         </div>
     </div>
+
+    <script>
+
+        document.addEventListener('click', function (e) {
+            if (e.target.classList.contains('skills') && e.target.classList.contains('toggleable')) {
+                toggleSkills(e.target);
+            }
+        });
+
+
+        function toggleSpinner(button) {
+            button.disabled = true;
+            button.classList.add('loading');
+
+        }
+
+
+        function copyProfileLink(link, btn) {
+            btn.disabled = true;
+            btn.classList.add('loading');
+            navigator.clipboard.writeText(link)
+                .then(function () {
+                    setTimeout(function () {
+                        btn.disabled = false;
+                        btn.classList.remove('loading');
+                        alert('Link copied to clipboard!');
+                    }, 1000);
+                })
+                .catch(function (error) {
+                    btn.disabled = false;
+                    btn.classList.remove('loading');
+                    alert('Failed to copy link.');
+                });
+        }
+    </script>
+
     {% else %}
-    <p class="text-muted text-center">No labor profiles available within the specified criteria.</p>
+    <p class="text-muted text-center">No Service Expert profiles available within the specified criteria.</p>
     {% endif %}
+    <script>
+        document.getElementById('requestServiceExpertForm').addEventListener('submit', function () {
+            const submitButton = document.getElementById('submitButton');
+            const buttonText = document.getElementById('buttonText');
+            const spinner = document.getElementById('spinner');
+
+            submitButton.disabled = true;
+            buttonText.classList.add('d-none');
+            spinner.classList.remove('d-none');
+        });
+    </script>
     <style>
         .row {
             margin-right: calc(-.0* var(--bs-gutter-x));
@@ -168,42 +384,90 @@
 
     <hr class="my-5">
 
-    <h5 class="text-center mb-4 font-weight-bold">Labor Profiles (Within 5 km, No Time Filtering)</h5>
-
-    {% if labor_profiles_no_time %}
-    <div class="row">
+    <h5 class="text-center mb-4 font-weight-bold">Local Service Experts (Within 5 km, Any Time)</h5>
+    {% if service_expert_profiles_no_time %}
+    <div class="row fade-in">
         <div class="col-12">
-            <div class="scrollable-container" style="max-height: 500px; overflow-y: auto;">
-                <div class="row">
-                    {% for labor in labor_profiles_no_time %}
-                    <div class="col-lg-4 col-md-6 mb-4 labor-profile">
-                        <div class="card shadow-lg border-light rounded">
-                            <div class="card-body">
+            <div class="scrollable-container" style="overflow-x: auto; white-space: nowrap;">
+                <div class="row flex-nowrap">
+                    {% for service_expert in service_expert_profiles_no_time %}
+                    <div class="col-lg-4 col-md-6 mb-4 service_expert-profile"
+                        style="min-width: 300px; overflow: hidden;">
+                        <div class="card shadow-lg rounded h-100 d-flex flex-column">
+                            <div class="card-body d-flex flex-column justify-content-between">
+                                
                                 <div class="d-flex align-items-center mb-3">
-                                    <div class="ml-3">
-                                        <h6 class="card-title mb-0">{{ labor.username }}</h6>
-                                        <small class="text-muted">{{ labor.distance }} km away</small>
+                                    <i class="bi bi-person-circle fs-1 text-primary me-3"></i>
+                                    <div>
+                                        <h6 class="card-title mb-0">{{ service_expert.username }}</h6>
+                                        <small class="text-muted">{{ service_expert.distance }} km away</small>
                                     </div>
                                 </div>
-                                <p><strong>Skills:</strong> <span class="text-muted skills">{{ labor.skills | join(', ')
-                                        }}</span></p>
-                                <p><strong>Per Hour Charge:</strong> ₹{{ labor.hourly_charge }}</p>
-                                <p><strong>Status:</strong> <span class="text-info">{{ labor.status }}</span></p>
-                                <p class="address mb-3"><strong>Address:</strong> {{ labor.address }}</p>
-
+                                
+                                <p>
+                                    <strong><i class="bi bi-tools me-1"></i> Skills:</strong>
+                                    <span class="text-muted skills">{{ service_expert.skills | join(', ') }}</span>
+                                </p>
+                                <p>
+                                    <strong><i class="bi bi-currency-rupee me-1"></i> Fixed Visit Charge:</strong> ₹{{
+                                    service_expert.hourly_charge }}
+                                </p>
+                                <p class="address mb-3">
+                                    <small class="text-muted"><i class="bi bi-info-circle-fill me-1 text-primary"></i> A
+                                        fixed visit charge will be collected. Additional charges may apply after
+                                        checking the actual work at your home.
+                                    </small>
+                                </p>
+                                <p>
+                                    <strong><i class="bi bi-info-circle me-1"></i> Request Status:</strong>
+                                    <span class="text-info">{{ service_expert.status }}</span>
+                                </p>
+                                <p class="address mb-3">
+                                    <strong><i class="bi bi-geo-alt me-1"></i> Address:</strong> {{
+                                    service_expert.address }}
+                                </p>
+                                
                                 <div class="text-center">
-                                    <a href="{{ url_for('user_profile', user_id=labor.id) }}"
-                                        class="btn btn-primary btn-sm mb-2">View Profile</a>
-                                    <button class="btn btn-secondary btn-sm mb-2"
-                                        onclick="copyProfileLink('{{ url_for('user_profile', user_id=labor.id, _external=True) }}')">Share
-                                        Profile</button>
+                                    <a href="{{ url_for('user_profile', user_id=service_expert.id) }}"
+                                        class="btn btn-primary btn-sm mb-2">
+                                        <i class="bi bi-eye"></i> View Profile
+                                    </a>
+                                    <button class="btn btn-secondary btn-sm mb-2 btn-spinner"
+                                        onclick="copyProfileLink('{{ url_for('user_profile', user_id=service_expert.id, _external=True) }}', this)">
+                                        <span class="spinner-border spinner-border-sm" role="status"
+                                            aria-hidden="true"></span>
+                                        <i class="bi bi-share"></i> Share Profile
+                                    </button>
                                 </div>
-
-                                {% if labor.show_button %}
-                                <form method="POST" action="{{ url_for('request_labor', labor_id=labor.id) }}">
-                                    <button type="submit" class="btn btn-warning btn-sm btn-block mt-3">Request
-                                        Labor</button>
+                                
+                                {% if service_expert.show_button %}
+                                <form method="POST"
+                                    action="{{ url_for('request_service_expert', service_expert_id=service_expert.id) }}"
+                                    onsubmit="toggleSpinner(this.querySelector('button[type=submit]'))">
+                                    <textarea name="description" class="form-control mb-2" rows="3"
+                                        placeholder="Describe your issue or what needs to be done..."
+                                        required></textarea>
+                                    <button type="submit" class="btn btn-warning btn-sm btn-block mt-3 btn-spinner">
+                                        <span class="spinner-border spinner-border-sm" role="status"
+                                            aria-hidden="true"></span>
+                                        Request Service Expert
+                                    </button>
                                 </form>
+                                {% else %}
+                                {% if service_expert.status in ['Canceled', 'Completed'] %}
+                                <form method="POST"
+                                    action="{{ url_for('request_service_expert', service_expert_id=service_expert.id) }}"
+                                    onsubmit="toggleSpinner(this.querySelector('button[type=submit]'))">
+                                    <textarea name="description" class="form-control mb-2" rows="3"
+                                        placeholder="Describe your issue or what needs to be done..."
+                                        required></textarea>
+                                    <button type="submit" class="btn btn-warning btn-sm btn-block mt-3 btn-spinner">
+                                        <span class="spinner-border spinner-border-sm" role="status"
+                                            aria-hidden="true"></span>
+                                        Request Again
+                                    </button>
+                                </form>
+                                {% endif %}
                                 {% endif %}
                             </div>
                         </div>
@@ -213,38 +477,63 @@
             </div>
         </div>
     </div>
+
     {% else %}
-    <p class="text-muted text-center">No labor profiles available within the specified criteria.</p>
+    <p class="text-muted text-center">No Service Expert profiles available within the specified criteria.</p>
     {% endif %}
 
     <hr class="my-5">
 
-    <h5 class="text-center mb-4 font-weight-bold">All Available Labor Profiles</h5>
+    <h5 class="text-center mb-4 font-weight-bold">All Service Experts</h5>
 
-    {% if all_labor_profiles %}
-    <div class="row">
+    {% if all_service_expert_profiles %}
+    <div class="row fade-in">
         <div class="col-12">
-            <div class="scrollable-container" style="max-height: 500px; overflow-y: auto;">
-                <div class="row">
-                    {% for labor in all_labor_profiles %}
-                    <div class="col-lg-4 col-md-6 mb-4 labor-profile">
-                        <div class="card shadow-lg border-light rounded">
-                            <div class="card-body">
+            <div class="scrollable-container" style="overflow-x: auto; white-space: nowrap;">
+                <div class="row flex-nowrap">
+                    {% for service_expert in all_service_expert_profiles %}
+                    <div class="col-lg-4 col-md-6 mb-4 service_expert-profile"
+                        style="min-width: 300px; overflow: hidden;">
+                        <div class="card shadow-lg rounded h-100 d-flex flex-column">
+                            <div class="card-body d-flex flex-column justify-content-between">
+                                
                                 <div class="d-flex align-items-center mb-3">
-                                    <div class="ml-3">
-                                        <h6 class="card-title mb-0">{{ labor.username }}</h6>
+                                    <i class="bi bi-person-circle fs-1 text-primary me-3"></i>
+                                    <div>
+                                        <h6 class="card-title mb-0">{{ service_expert.username }}</h6>
                                     </div>
                                 </div>
-                                <p><strong>Skills:</strong> <span class="text-muted skills">{{ labor.skills | join(', ')
-                                        }}</span></p>
-                                <p><strong>Per Hour Charge:</strong> ₹{{ labor.hourly_charge }}</p>
-                                <p class="address mb-3"><strong>Address:</strong> {{ labor.address }}</p>
+                                
+                                <p>
+                                    <strong><i class="bi bi-tools me-1"></i> Skills:</strong>
+                                    <span class="text-muted skills">{{ service_expert.skills | join(', ') }}</span>
+                                </p>
+                                <p>
+                                    <strong><i class="bi bi-currency-rupee me-1"></i> Fixed Visit Charge:</strong> ₹{{
+                                    service_expert.hourly_charge }}
+                                </p>
+                                <p class="address mb-3">
+                                    <small class="text-muted"><i class="bi bi-info-circle-fill me-1 text-primary"></i> A
+                                        fixed visit charge will be collected. Additional charges may apply after
+                                        checking the actual work at your home.
+                                    </small>
+                                </p>
+                                <p class="address mb-3">
+                                    <strong><i class="bi bi-geo-alt me-1"></i> Address:</strong> {{
+                                    service_expert.address }}
+                                </p>
+                                
                                 <div class="text-center">
-                                    <a href="{{ url_for('user_profile', user_id=labor.id) }}"
-                                        class="btn btn-primary btn-sm mb-2">View Profile</a>
-                                    <button class="btn btn-secondary btn-sm mb-2"
-                                        onclick="copyProfileLink('{{ url_for('user_profile', user_id=labor.id, _external=True) }}')">Share
-                                        Profile</button>
+                                    <a href="{{ url_for('user_profile', user_id=service_expert.id) }}"
+                                        class="btn btn-primary btn-sm mb-2">
+                                        <i class="bi bi-eye"></i> View Profile
+                                    </a>
+                                    <button class="btn btn-secondary btn-sm mb-2 btn-spinner"
+                                        onclick="copyProfileLink('{{ url_for('user_profile', user_id=service_expert.id, _external=True) }}', this)">
+                                        <span class="spinner-border spinner-border-sm" role="status"
+                                            aria-hidden="true"></span>
+                                        <i class="bi bi-share"></i> Share Profile
+                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -254,8 +543,9 @@
             </div>
         </div>
     </div>
+
     {% else %}
-    <p class="text-muted text-center">No labor profiles available at the moment.</p>
+    <p class="text-muted text-center">No Service Expert profiles available at the moment.</p>
     {% endif %}
 </div>
 
@@ -826,10 +1116,10 @@
 </script>
 
 <script>
-    document.getElementById('searchInput').addEventListener('input', filterLaborProfiles);
-    document.getElementById('skillSelect').addEventListener('change', filterLaborProfiles);
+    document.getElementById('searchInput').addEventListener('input', filterServiceExpertProfiles);
+    document.getElementById('skillSelect').addEventListener('change', filterServiceExpertProfiles);
 
-    function filterLaborProfiles() {
+    function filterServiceExpertProfiles() {
         const query = document.getElementById('searchInput').value.toLowerCase();
         const selectedSkill = document.getElementById('skillSelect').value.toLowerCase();
 
@@ -848,20 +1138,20 @@
         });
 
 
-        const laborProfiles = document.querySelectorAll('.labor-profile');
-        laborProfiles.forEach(labor => {
-            const laborUsername = labor.querySelector('.card-title').textContent.toLowerCase();
-            const laborSkills = labor.querySelector('.skills').textContent.toLowerCase();
-            const laborAddress = labor.querySelector('.address').textContent.toLowerCase();
+        const service_expertProfiles = document.querySelectorAll('.service_expert-profile');
+        service_expertProfiles.forEach(service_expert => {
+            const service_expertUsername = service_expert.querySelector('.card-title').textContent.toLowerCase();
+            const service_expertSkills = service_expert.querySelector('.skills').textContent.toLowerCase();
+            const service_expertAddress = service_expert.querySelector('.address').textContent.toLowerCase();
 
-            const matchesSearch = laborUsername.includes(query) || laborSkills.includes(query) || laborAddress.includes(query);
-            const matchesSkill = selectedSkill === '' || laborSkills.includes(selectedSkill);
+            const matchesSearch = service_expertUsername.includes(query) || service_expertSkills.includes(query) || service_expertAddress.includes(query);
+            const matchesSkill = selectedSkill === '' || service_expertSkills.includes(selectedSkill);
 
             if (matchesSearch && matchesSkill) {
-                labor.style.display = '';
+                service_expert.style.display = '';
                 profilesVisible = true;
             } else {
-                labor.style.display = 'none';
+                service_expert.style.display = 'none';
             }
         });
 

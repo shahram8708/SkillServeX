@@ -2,58 +2,87 @@
 <html lang="en">
 
 <head>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="shortcut icon" href="{{ url_for('static', filename='logo2.png') }}" type="image/x-icon">
-    <title>ServiceSathi - Your Trusted Partner for Home Services</title>
+    <title>SkillServeX - Instantly Book Verified Experts for 50+ Services Near You</title>
     <meta name="description"
-        content="ServiceSathi connects you with skilled professionals for all your home service needs like plumbing, electrical work, carpentry, and more. Get reliable, verified laborers and secure payments for a hassle-free experience.">
+        content="SkillServeX helps you instantly connect with verified professionals for plumbing, electrical, carpentry, cleaning, HVAC, digital services & more.">
     <meta name="keywords"
-        content="ServiceSathi, home services, skilled laborers, plumbers, electricians, carpenters, service platform, trusted home help, secure payments, home repairs, maintenance services">
+        content="home services, handyman, plumber, electrician, carpenter, book expert, verified technician, SkillServeX, service booking">
+    <meta name="robots" content="index, follow">
+    <meta name="author" content="SkillServeX Team">
+    <meta name="theme-color" content="#ffffff">
+    <link rel="canonical" href="https://skillservex.onrender.com/">
 
-    <meta property="og:title" content="ServiceSathi - Your Trusted Partner for Home Services">
+    <meta property="og:title" content="SkillServeX - Verified Experts for Every Service">
     <meta property="og:description"
-        content="ServiceSathi connects you with trusted and verified professionals for home repairs and maintenance. Get quality service with secure payments and hassle-free communication.">
+        content="Real-time and manual booking of trusted home & digital professionals across India.">
     <meta property="og:image" content="{{ url_for('static', filename='logo2.png') }}">
-    <meta property="og:url" content="https://servicesathi.onrender.com/">
+    <meta property="og:url" content="https://skillservex.onrender.com/">
     <meta property="og:type" content="website">
-    <meta property="og:site_name" content="ServiceSathi">
-    <meta property="og:locale" content="en_US">
-
+    <meta property="og:site_name" content="SkillServeX">
+    <meta property="og:locale" content="en_IN">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="ServiceSathi - Your Go-To Home Services Platform">
+    <meta name="twitter:title" content="SkillServeX - Real-Time Experts for Home & Digital Services">
     <meta name="twitter:description"
-        content="Looking for reliable home services? ServiceSathi connects you with trusted laborers for all your home maintenance needs like plumbing, electrical, and more.">
+        content="Book verified professionals for plumbing, electrical, digital, and more services across India.">
     <meta name="twitter:image" content="{{ url_for('static', filename='logo2.png') }}">
+    <meta name="twitter:site" content="@SkillServeX">
 
     <script type="application/ld+json">
-    {
-        "@context": "http://schema.org",
-        "@type": "Organization",
-        "name": "ServiceSathi",
-        "url": "https://servicesathi.onrender.com/",
-        "logo": "{{ url_for('static', filename='logo2.png') }}",
-        "description": "ServiceSathi is a platform that connects users with skilled laborers for home service needs, ensuring reliable service and secure payments.",
-        "address": {
-            "@type": "PostalAddress",
-            "addressLocality": "Gujarat",
-            "addressCountry": "IN"
-        },
-        "sameAs": [
-            "https://twitter.com/ServiceSathi",
-            "https://www.facebook.com/ServiceSathi"
-        ]
-    }
+{
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  "name": "SkillServeX",
+  "url": "https://skillservex.onrender.com/",
+  "logo": "{{ url_for('static', filename='logo2.png') }}",
+  "image": "{{ url_for('static', filename='logo2.png') }}",
+  "description": "SkillServeX connects users with real-time and on-demand professionals for 50+ services including home repairs and digital work.",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Permit Shop, Gandhinagar-Ahmedabad Highway, Bhat",
+    "addressLocality": "Ahmedabad",
+    "addressRegion": "Gujarat",
+    "postalCode": "382428",
+    "addressCountry": "IN"
+  },
+  "geo": {
+    "@type": "GeoCoordinates",
+    "latitude": 23.099,
+    "longitude": 72.589
+  },
+  "openingHoursSpecification": {
+    "@type": "OpeningHoursSpecification",
+    "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],
+    "opens": "08:00",
+    "closes": "22:00"
+  },
+  "telephone": "+91-XXXXXXXXXX",
+  "sameAs": [
+    "https://twitter.com/SkillServeX",
+    "https://www.facebook.com/SkillServeX"
+  ],
+  "areaServed": {
+    "@type": "Country",
+    "name": "India"
+  },
+  "serviceType": [
+    "Plumbing","Electrical Work","Carpentry","Cleaning","Painting","Roofing",
+    "Web Development","App Development","Graphic Design","SEO","Digital Marketing"
+  ]
+}
 </script>
 
-    <link rel="canonical" href="https://servicesathi.onrender.com/">
-    <meta name="robots" content="index, follow">
-    <meta name="revisit-after" content="7 days">
-    <meta name="rating" content="General">
-    <meta name="theme-color" content="#ffffff">
-    <meta name="google-adsense-account" content="ca-pub-9877839152732215">
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9877839152732215"
-        crossorigin="anonymous"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const images = document.querySelectorAll("img");
+            images.forEach(img => img.setAttribute("loading", "lazy"));
+        });
+    </script>
+
+    <link rel="stylesheet" href="/static/css/main.min.css">
+    <script src="/static/js/main.min.js"></script>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://stackpath.bootstrapcdn.com/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css" rel="stylesheet">
@@ -160,7 +189,7 @@
         <div class="container">
 
             <a class="navbar-brand" href="{{ url_for('home') }}">
-                <img src="{{ url_for('static', filename='logo2.png') }}" alt="ServiceSathi" style="height: 50px;">
+                <img src="{{ url_for('static', filename='logo2.png') }}" alt="SkillServeX" style="height: 50px;">
             </a>
 
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
@@ -179,13 +208,24 @@
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle px-3 py-2 rounded-lg" href="#" id="groupsDropdown"
                             role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            Services
+                            Group
                         </a>
                         <ul class="dropdown-menu" aria-labelledby="groupsDropdown">
                             <li><a class="dropdown-item" href="{{ url_for('create_group') }}">Create Group</a></li>
                             <li><a class="dropdown-item" href="{{ url_for('group_list') }}">Join Group</a></li>
                         </ul>
                     </li>
+
+                    {% if current_user.is_authenticated and current_user.user_type != 'service_experts' %}
+                    <li class="nav-item">
+                        <a class="nav-link px-3 py-2 rounded-lg" href="{{ url_for('my_requests') }}">History</a>
+                    </li>
+                    {% elif current_user.is_authenticated and current_user.user_type == 'service_experts' %}
+                    <li class="nav-item">
+                        <a class="nav-link px-3 py-2 rounded-lg"
+                            href="{{ url_for('service_expert_requests') }}">History</a>
+                    </li>
+                    {% endif %}
 
                     <li class="nav-item">
                         <a class="nav-link px-3 py-2 rounded-lg" href="{{ url_for('subscribe') }}">Get Premium</a>
@@ -227,15 +267,65 @@
             </div>
         </div>
     </nav>
+    <nav class="navbar navbar-light bg-white border-top shadow-lg fixed-bottom d-md-none">
+        <div class="container-fluid justify-content-around">
+
+            <a href="{{ url_for('home') }}" class="text-center text-decoration-none text-dark">
+                <i class="bi bi-house-door-fill fs-4"></i><br>
+                <small>Home</small>
+            </a>
+
+            {% if current_user.is_authenticated and current_user.user_type != 'service_experts' %}
+            <a href="{{ url_for('my_requests') }}" class="text-center text-decoration-none text-dark">
+                <i class="bi bi-clock-history fs-4"></i><br>
+                <small>History</small>
+            </a>
+            {% elif current_user.is_authenticated and current_user.user_type == 'service_experts' %}
+            <a href="{{ url_for('service_expert_requests') }}" class="text-center text-decoration-none text-dark">
+                <i class="bi bi-clipboard-check fs-4"></i><br>
+                <small>Requests</small>
+            </a>
+            {% endif %}
+
+            <a href="{{ url_for('notifications') }}"
+                class="position-relative text-center text-decoration-none text-dark">
+                <i class="bi bi-bell-fill fs-4 {% if unread_count > 0 %}text-danger{% endif %}"></i><br>
+                <small>Alerts</small>
+                {% if unread_count > 0 %}
+                <span class="position-absolute top-0 start-50 translate-middle badge rounded-pill bg-danger">
+                    {{ unread_count }}
+                </span>
+                {% endif %}
+            </a>
+
+            {% if current_user.is_authenticated %}
+            <a href="{{ url_for('profile', user_id=current_user.id) }}"
+                class="text-center text-decoration-none text-dark">
+                <i class="bi bi-person-circle fs-4"></i><br>
+                <small>Profile</small>
+            </a>
+            {% else %}
+            <a href="{{ url_for('login') }}" class="text-center text-decoration-none text-dark">
+                <i class="bi bi-box-arrow-in-right fs-4"></i><br>
+                <small>Login</small>
+            </a>
+            {% endif %}
+
+        </div>
+    </nav>
 
     <style>
-        /* General Styling */
+        .alert-success {
+            margin-top: 10px;
+        }
+
+
         .navbar {
             font-family: 'Roboto', sans-serif;
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
         }
 
-        /* Navbar Links Styling */
+
         .navbar-nav .nav-item .nav-link {
             color: #333;
             transition: all 0.3s ease;
@@ -249,13 +339,12 @@
             background-color: rgba(255, 203, 5, 0.2);
         }
 
-        /* Badge (Notifications) Styling */
         .badge {
             font-size: 0.75rem;
             padding: 0.3rem 0.6rem;
         }
 
-        /* Dropdown Menu Styling */
+
         .dropdown-menu {
             background-color: #f8f9fa;
             border-radius: 10px;
@@ -270,7 +359,7 @@
             background-color: rgba(255, 203, 5, 0.1);
         }
 
-        /* Mobile Responsive Styling */
+
         .navbar-collapse {
             text-align: right;
         }
@@ -287,7 +376,7 @@
         <div class="hero bg-light text-center py-5">
             <div class="container text-center text-white">
                 <h1 class="display-4 fw-bold mb-4">
-                    Welcome to <span class="text-primary">ServiceSathi</span>
+                    Welcome to <span class="text-primary">SkillServeX</span>
                 </h1>
 
                 <div class="mt-4">
@@ -296,7 +385,8 @@
                         From plumbing to electrical work, we’ve got you covered.
                     </p>
                     <p class="h5 mb-4">
-                        Get your home service needs sorted! Post a job and connect with verified, skilled laborers today
+                        Get your home service needs sorted! Post a job and connect with verified, skilled Service Expert
+                        today
                         for quality and reliable service.
                     </p>
 
@@ -304,6 +394,436 @@
             </div>
 
         </div>
+        {% if current_user.is_authenticated and current_user.user_type != 'service_experts' %}
+
+        <button type="button" class="btn btn-primary btn-lg shadow-sm" data-bs-toggle="modal"
+            data-bs-target="#serviceRequestModal">
+            Send Real-Time Service Request
+        </button>
+
+
+        <div class="modal fade" id="serviceRequestModal" tabindex="-1" aria-labelledby="serviceRequestModalLabel"
+            aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content shadow-lg" style="border: none; border-radius: 15px; overflow: hidden;">
+                    <div class="modal-header" style="background: linear-gradient(90deg, #141414, #333); color: #fff;">
+                        <h5 class="modal-title" id="serviceRequestModalLabel">Real-Time Service Request</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                            aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body" style="background-color: #fff;">
+                        <p class="text-center text-muted mb-3">
+                            This request is sent immediately. A service expert will be notified in real time to help
+                            with your issue.
+                        </p>
+                        <textarea id="issue-description" class="form-control mb-3" rows="3"
+                            placeholder="Describe your issue or what needs to be done..."></textarea>
+
+                        <select id="skills-select" class="form-control mb-3">
+                            <option value="">Select a Skill</option>
+                            <option value="Plumbing">Plumbing</option>
+                            <option value="Electrical Work">Electrical Work</option>
+                            <option value="Carpentry">Carpentry</option>
+                            <option value="Painting">Painting</option>
+                            <option value="Masonry">Masonry</option>
+                            <option value="Other">Other</option>
+                            <option value="Welding">Welding</option>
+                            <option value="HVAC">HVAC</option>
+                            <option value="Roofing">Roofing</option>
+                            <option value="Landscaping">Landscaping</option>
+                            <option value="Tiling">Tiling</option>
+                            <option value="Drywall Installation">Drywall Installation</option>
+                            <option value="Flooring">Flooring</option>
+                            <option value="Siding">Siding</option>
+                            <option value="Automotive Repair">Automotive Repair</option>
+                            <option value="Furniture Assembly">Furniture Assembly</option>
+                            <option value="Handyman">Handyman</option>
+                            <option value="Mold Remediation">Mold Remediation</option>
+                            <option value="Fireplace Installation">Fireplace Installation</option>
+                            <option value="Gutter Cleaning">Gutter Cleaning</option>
+                            <option value="Pressure Washing">Pressure Washing</option>
+                            <option value="Handyman Repairs">Handyman Repairs</option>
+                            <option value="Web Development">Web Development</option>
+                            <option value="App Development">App Development</option>
+                            <option value="Graphic Design">Graphic Design</option>
+                            <option value="SEO">SEO</option>
+                            <option value="Digital Marketing">Digital Marketing</option>
+                            <option value="Social Media Management">Social Media Management</option>
+                            <option value="Video Editing">Video Editing</option>
+                            <option value="Content Writing">Content Writing</option>
+                            <option value="Customer Service">Customer Service</option>
+                            <option value="Data Entry">Data Entry</option>
+                            <option value="Project Management">Project Management</option>
+                            <option value="Accounting">Accounting</option>
+                            <option value="HR Management">HR Management</option>
+                            <option value="Sales">Sales</option>
+                            <option value="Marketing">Marketing</option>
+                            <option value="Event Planning">Event Planning</option>
+                            <option value="Photography">Photography</option>
+                            <option value="Music">Music</option>
+                            <option value="Language Translation">Language Translation</option>
+                            <option value="Tutoring">Tutoring</option>
+                            <option value="Pet Care">Pet Care</option>
+                            <option value="Bartending">Bartending</option>
+                            <option value="Catering">Catering</option>
+                            <option value="Cooking">Cooking</option>
+                            <option value="Cleaning">Cleaning</option>
+                            <option value="Interior Design">Interior Design</option>
+                            <option value="Fashion Design">Fashion Design</option>
+                        </select>
+
+                        <div id="request-status" class="mb-3"></div>
+                        <div id="accepted-service_expert-details" class="mb-3"></div>
+
+
+                        <div id="loading-spinner" class="text-center" style="display: none;">
+                            <button id="cancel-request-btn" class="btn btn-danger mb-2">Cancel Request</button>
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <p class="mt-2">Request in progress. Waiting for a service expert to accept...</p>
+                        </div>
+                    </div>
+                    <div class="modal-footer" style="background-color: #f8f9fa;">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <style>
+            .btn-primary.btn-lg {
+                background: linear-gradient(90deg, #141414, #333);
+                border: none;
+                border-radius: 10px;
+                padding: 0.75rem 1.5rem;
+            }
+
+            .modal-content {
+                animation: slideIn 0.5s ease-out;
+            }
+
+            @keyframes slideIn {
+                from {
+                    transform: translateY(-50px);
+                    opacity: 0;
+                }
+
+                to {
+                    transform: translateY(0);
+                    opacity: 1;
+                }
+            }
+        </style>
+
+
+        <div class="modal fade" id="cancelConfirmationModal" tabindex="-1" role="dialog"
+            aria-labelledby="cancelConfirmationModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="cancelConfirmationModalLabel">Cancel Request?</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        Reloading the page will cancel your request. Do you want to cancel the request?
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">No</button>
+                        <button id="modal-cancel-yes" type="button" class="btn btn-danger">Yes, Cancel Request</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.0/socket.io.js"></script>
+        <script>
+
+            function isRequestInProgress() {
+                return document.getElementById('loading-spinner').style.display === 'block';
+            }
+
+
+            window.addEventListener('keydown', function (e) {
+                if (isRequestInProgress() && (e.key === 'F5' || (e.ctrlKey && e.key.toLowerCase() === 'r'))) {
+                    e.preventDefault();
+                    $('#cancelConfirmationModal').modal('show');
+                }
+            });
+
+
+            window.addEventListener('beforeunload', function (e) {
+                if (isRequestInProgress()) {
+
+                    e.preventDefault();
+                    e.returnValue = '';
+
+                    $('#cancelConfirmationModal').modal('show');
+                    return '';
+                }
+            });
+
+
+            document.getElementById('modal-cancel-yes').addEventListener('click', function () {
+                fetch('/cancel_service_experts_request', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: window.currentUserId })
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        alert(data.message);
+                        document.getElementById('request-status').innerHTML = '<div class="alert alert-warning">Request cancelled.</div>';
+                        document.getElementById('loading-spinner').style.display = 'none';
+                        $('#cancelConfirmationModal').modal('hide');
+
+                        window.location.reload();
+                    })
+                    .catch(err => {
+                        console.error(err);
+                        alert("Failed to cancel request.");
+                    });
+            });
+
+
+            document.querySelector('#cancelConfirmationModal .btn-secondary').addEventListener('click', function () {
+                $('#cancelConfirmationModal').modal('hide');
+            });
+
+
+            document.querySelector('#cancelConfirmationModal .close').addEventListener('click', function () {
+                $('#cancelConfirmationModal').modal('hide');
+            });
+
+            document.getElementById('cancel-request-btn').addEventListener('click', function () {
+                console.log("Cancelling request for user:", window.currentUserId);
+
+                fetch('/cancel_service_experts_request', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ user_id: window.currentUserId })
+                })
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error("Network response was not ok");
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        console.log("Cancellation response:", data);
+                        alert(data.message);
+
+                        document.getElementById('request-status').innerHTML =
+                            '<div class="alert alert-warning">Request cancelled.</div>';
+                        document.getElementById('loading-spinner').style.display = 'none';
+                        document.getElementById('cancel-request-btn').style.display = 'block';
+
+                        document.getElementById('accepted-service_expert-details').innerHTML = "";
+                    })
+                    .catch(err => {
+                        console.error("Error cancelling request:", err);
+                        alert("Failed to cancel request.");
+                    });
+            });
+
+            window.userType = 'user';
+            {% if current_user.is_authenticated %}
+            window.currentUserId = {{ current_user.id | tojson }};
+            {% else %}
+            window.currentUserId = null;
+            {% endif %}
+
+            var socket = io.connect(location.protocol + '//' + document.domain + ':' + location.port);
+
+            socket.on('connect', function () {
+                socket.emit('join', { user_type: 'user', user_id: window.currentUserId });
+            });
+
+
+            document.getElementById('skills-select').addEventListener('change', function () {
+                var selectedSkill = this.value;
+                var issueDescription = document.getElementById('issue-description').value.trim();
+                if (!selectedSkill || !issueDescription) {
+                    alert("Please select a skill and describe the issue.");
+                    return;
+                }
+
+
+                document.getElementById('loading-spinner').style.display = 'block';
+                document.getElementById('request-status').innerHTML = '<div class="alert alert-info">Request sent. Please wait for a Service Expert to accept your request.</div>';
+
+                fetch('/request_service_experts', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ skill: selectedSkill, description: issueDescription })
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        console.log(data.message);
+
+                    })
+                    .catch(err => {
+                        console.error(err);
+                        document.getElementById('request-status').innerHTML = '<div class="alert alert-danger">Error sending request. Please try again.</div>';
+                        document.getElementById('loading-spinner').style.display = 'none';
+                    });
+            });
+
+            socket.on('request_accepted', function (data) {
+                document.getElementById('loading-spinner').style.display = 'none';
+                document.getElementById('request-status').innerHTML = '<div class="alert alert-success">Your request has been accepted by a Service Expert.</div>';
+                document.getElementById('accepted-service_expert-details').innerHTML =
+                    `<p><strong>Name:</strong> ${data.service_expert_profile.username}</p>
+         <p><strong>Profile:</strong> <a href="/user_profile/${data.service_expert_profile.id}" target="_blank">View Profile</a></p>
+         <p><strong>Hourly Charge:</strong> ₹${data.service_expert_profile.hourly_charge}</p>
+         <p><strong>PIN:</strong> ${data.service_expert_profile.confirmation_pin}</p>`;
+                alert(data.message);
+                if (data.redirect_url) {
+                    window.location.href = data.redirect_url;
+                }
+            });
+
+        </script>
+        {% endif %}
+
+        {% if current_user and current_user.user_type == 'service_experts' %}
+        <div id="service_expert-requests-container"></div>
+
+
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.0/socket.io.js"></script>
+        <script>
+            window.userType = 'service_experts';
+            window.currentServiceExpertId = {{ current_user.id | tojson }};
+
+            var socket = io.connect(location.protocol + '//' + document.domain + ':' + location.port);
+
+            socket.on('connect', function () {
+                console.log("Connected as service_expert with ID:", window.currentServiceExpertId);
+                socket.emit('join', { user_type: 'service_experts', user_id: window.currentServiceExpertId });
+            });
+
+            socket.on('new_service_experts_request', function (data) {
+                console.log("Received new job request:", data);
+
+
+                const existingModal = document.getElementById('jobRequestModal');
+                if (existingModal) existingModal.remove();
+
+
+                const skillFormatted = data.skill.charAt(0).toUpperCase() + data.skill.slice(1);
+
+
+                const modalHTML = `
+    <div class="modal fade" id="jobRequestModal" tabindex="-1" aria-labelledby="jobRequestLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content border-0 rounded-4 shadow-lg">
+                <div class="modal-header bg-primary text-white rounded-top-4">
+                    <h5 class="modal-title" id="jobRequestLabel"><i class="fas fa-briefcase me-2"></i> New ${skillFormatted} Job Request</h5>
+                    <button type="button" class="btn-close bg-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <strong><i class="fas fa-user me-2"></i>User:</strong> ${data.username}
+                    </div>
+                    <div class="mb-3">
+                        <strong><i class="fas fa-map-marker-alt me-2"></i>Address:</strong> ${data.address}
+                    </div>
+                    <div class="mb-3">
+                        <strong><i class="fas fa-sticky-note me-2"></i>Issue:</strong>
+                        <p class="fst-italic text-muted mb-0">${data.description || "No additional details provided."}</p>
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-between px-4 pb-4">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times-circle me-1"></i> Dismiss
+                    </button>
+                    <button type="button" id="accept-btn-${data.user_id}" class="btn btn-success" onclick="acceptRequest('${data.skill}', ${data.user_id})">
+                        <i class="fas fa-check-circle me-1"></i> Accept Request
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    `;
+
+
+                document.body.insertAdjacentHTML('beforeend', modalHTML);
+
+
+                const jobModal = new bootstrap.Modal(document.getElementById('jobRequestModal'));
+                jobModal.show();
+            });
+
+            function acceptRequest(skill, userId) {
+                if (!window.currentServiceExpertId) {
+                    alert('Your service_expert ID is not set.');
+                    return;
+                }
+
+                const btn = document.getElementById(`accept-btn-${userId}`);
+                if (btn) {
+                    btn.disabled = true;
+                    btn.innerHTML = `
+          <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+          Processing...
+        `;
+                }
+
+                socket.emit('accept_request', {
+                    skill: skill,
+                    service_expert_id: window.currentServiceExpertId,
+                    user_id: userId
+                });
+
+            }
+
+            socket.on('service_expert_accept_confirm', function (data) {
+                console.log("🔥 service_expert_accept_confirm received:", data);
+                alert(data.message);
+
+                if (data.redirect_url) {
+                    console.log("✅ Redirecting to:", data.redirect_url);
+                    window.location.href = data.redirect_url;
+                } else {
+                    console.error("❌ No redirect URL in data!");
+                }
+            });
+
+            socket.on('remove_service_experts_request', function (data) {
+                var userId = data.user_id;
+                var skill = data.skill;
+                var requestDivId = `job_request_${skill}_${userId}`;
+                var requestDiv = document.getElementById(requestDivId);
+                if (requestDiv) {
+                    requestDiv.remove();
+                    console.log(`Request from user ${userId} for ${skill} removed.`);
+                }
+
+                const currentModal = document.getElementById('jobRequestModal');
+                if (currentModal) {
+                    const modalSkill = currentModal.querySelector('.modal-title')?.textContent || '';
+                    const isMatchingSkill = modalSkill.toLowerCase().includes(skill.toLowerCase());
+                    const isMatchingUser = currentModal.innerHTML.includes(`accept-btn-${userId}`);
+
+                    if (isMatchingSkill && isMatchingUser) {
+                        const bootstrapModal = bootstrap.Modal.getInstance(currentModal);
+                        if (bootstrapModal) {
+                            bootstrapModal.hide();
+                        }
+                        currentModal.remove();
+                    }
+                }
+
+            });
+
+        </script>
+        {% endif %}
 
         <style>
             .btn-group-vertical .btn {
@@ -342,18 +862,16 @@
 
         {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
-        <div class="alert alert-info" role="alert">
-            {% for category, message in messages %}
-            <div class="alert alert-{{ category }}">{{ message|safe }}</div>
-            {% endfor %}
-        </div>
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">{{ message|safe }}</div>
+        {% endfor %}
         {% endif %}
         {% endwith %}
 
         {% block content %}{% endblock %}
     </div>
 
-    <div class="position-fixed bottom-0 end-0 m-3" style="z-index: 1050;">
+    <div class="position-fixed bottom-0 end-0 m-3" style="z-index: 1050; bottom: 65px !important;">
         <div class="dropdown">
             <a class="btn btn-primary rounded-circle p-3 d-flex align-items-center justify-content-center position-relative shadow"
                 href="#" id="notificationDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false"
@@ -481,65 +999,6 @@
     <script src="https://stackpath.bootstrapcdn.com/bootstrap/5.1.3/js/bootstrap.bundle.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 
-    <div class="container mt-5">
-        <div class="alert alert-info custom-subscription-alert">
-            <div class="text-center">
-                <h4 class="alert-heading font-weight-bold">Unlock Premium Home Services with ServiceSathi Subscription
-                </h4>
-                <p class="lead">
-                    Gain exclusive access to premium features, faster services, and enhanced support with our
-                    subscription.
-                    Take your home service experience to the next level today!
-                </p>
-            </div>
-
-            <div class="row mt-4">
-                <div class="col-md-6">
-                    <h4 class="font-weight-bold text-primary">Exclusive Features for Users</h4>
-                    <ul class="custom-benefits-list">
-                        <li><strong>🔧 Priority Service Requests</strong> – Get quicker access to top-rated
-                            professionals for your home needs.</li>
-                        <li><strong>💬 In-App Chat Support</strong> – Direct communication with experts to clarify your
-                            requirements.</li>
-                        <li><strong>💰 Discounted Rates</strong> – Enjoy exclusive discounts on services for
-                            subscribers.</li>
-                        <li><strong>🔍 Verified Professionals</strong> – Access a pool of thoroughly vetted and skilled
-                            laborers.</li>
-                        <li><strong>📅 Schedule Services at Your Convenience</strong> – Book services based on your
-                            preferred time and availability.</li>
-                    </ul>
-                </div>
-                <div class="col-md-6">
-                    <h4 class="font-weight-bold text-primary">Special Benefits for Laborers</h4>
-                    <ul class="custom-benefits-list">
-                        <li><strong>🔑 Priority Job Listings</strong> – Get featured on top job requests for faster work
-                            opportunities.</li>
-                        <li><strong>📈 Professional Growth Dashboard</strong> – Track your earnings, ratings, and job
-                            history.</li>
-                        <li><strong>💸 Increased Earning Potential</strong> – Gain more work opportunities with
-                            higher-paying premium jobs.</li>
-                        <li><strong>🔧 Access to Exclusive Service Requests</strong> – Receive job requests from users
-                            who need immediate help.</li>
-                        <li><strong>🛠️ Enhanced Profile Visibility</strong> – Stand out to users with premium profile
-                            placement.</li>
-                    </ul>
-                </div>
-            </div>
-
-            <div class="text-center mt-4">
-                <p class="lead">
-                    Don’t miss out on the opportunity to enjoy faster, more reliable home services. Subscribe today and
-                    experience premium service at your fingertips.
-                </p>
-                <a href="{{ url_for('subscribe') }}" class="btn btn-danger btn-lg custom-subscribe-btn">Subscribe
-                    Now</a>
-            </div>
-
-            <h4 class="text-center mt-5">Already a Subscriber? Enjoy unlimited access to all premium features and
-                exclusive benefits!</h4>
-        </div>
-    </div>
-
     <style>
         .custom-subscription-alert {
             background-color: #f5f8fb;
@@ -611,13 +1070,13 @@
         }
     </style>
 
-    <footer class="pt-4 text-center">
+    <footer class="pt-4 text-center" style="padding-bottom: 80px;">
         <div class="container">
             <div class="row justify-content-center">
                 <div class="col-lg-10 mb-3">
-                    <h5>ServiceSathi</h5>
-                    <p>Empowering Homes, Enabling Professionals. Bridge the gap between users and trusted home service
-                        experts for a seamless experience.</p>
+                    <h5>SkillServeX</h5>
+                    <p>Instantly connect with trusted home service specialists for on-demand, real-time support—or
+                        effortlessly schedule manual requests for personalized assistance.</p>
                 </div>
                 <hr>
                 <div class="col-lg-2 mb-3">
@@ -694,15 +1153,16 @@
         <hr class="my-4">
 
         <div class="text-center">
-            <span>&copy; 2025 ServiceSathi. All rights reserved.</span><br>
+            <span>&copy; 2025 SkillServeX. All rights reserved.</span><br>
             <span class="text-muted">Total Service: {{ total_users }}</span><br>
-            <span class="text-muted">Last updated: January 26, 2025</span>
+            <span class="text-muted">Last updated: April 07, 2025</span>
         </div>
         </div>
     </footer>
     <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
     <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
 </body>
 
 </html>

@@ -16,12 +16,12 @@ from flask_session import Session
 from datetime import timedelta
 import google.generativeai as genai
 import json
+from flask_socketio import SocketIO
+from flask_socketio import join_room
 
 app = Flask(__name__)
 
-
-
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///db.sqlite3'
+app.config['SQLALCHEMY_DATABASE_URI'] = 'postgresql://skillservex_user:N0jCoiJ2hp2CntDXU1JyY6sgwCP5RwEf@dpg-cvq8ko3ipnbc73cmmlk0-a.singapore-postgres.render.com/skillservex'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db = SQLAlchemy(app)
 
@@ -29,7 +29,7 @@ app.config['SESSION_TYPE'] = 'sqlalchemy'
 app.config['SESSION_SQLALCHEMY'] = db
 app.config['SESSION_PERMANENT'] = True 
 app.config['PERMANENT_SESSION_LIFETIME'] = timedelta(days=365) 
-
+socketio = SocketIO(app)
 Session(app)
 app.config['SECRET_KEY'] = secrets.token_hex(16) 
 bcrypt = Bcrypt(app)
@@ -38,11 +38,11 @@ login_manager.login_view = 'login'
 
 app.config['MAIL_SERVER'] = 'smtp.gmail.com'
 app.config['MAIL_PORT'] = 587
-app.config['MAIL_USERNAME'] = 'factorysoch@gmail.com'  
-app.config['MAIL_PASSWORD'] = 'fohs cejx vezg aleb'
+app.config['MAIL_USERNAME'] = 'multimosaic.help@gmail.com'  
+app.config['MAIL_PASSWORD'] = 'fzrj elkl cvkw aggr'
 app.config['MAIL_USE_TLS'] = True
 app.config['MAIL_USE_SSL'] = False
-app.config['MAIL_DEFAULT_SENDER'] = 'factorysoch@gmail.com'  
+app.config['MAIL_DEFAULT_SENDER'] = 'multimosaic.help@gmail.com'  
 from flask_migrate import Migrate
 migrate = Migrate(app, db)
 
@@ -107,9 +107,9 @@ def send_message():
     message = request.form['message']
 
     msg = Message(
-        subject='Soch Factory Contact Form Submission',
-        sender='factorysoch@gmail.com',
-        recipients=['factorysoch@gmail.com']
+        subject='SkillServeX Contact Form Submission',
+        sender='multimosaic.help@gmail.com',
+        recipients=['multimosaic.help@gmail.com']
     )
     msg.body = f"Name: {name}\nEmail: {email}\nPhone: {phone}\nMessage: {message}"
 
@@ -154,13 +154,13 @@ def user_profile(user_id):
     groups = Group.query.filter_by(created_by=user.id).all()
     users = User.query.all()
 
-    labor_details = None
+    service_expert_details = None
     request_status = None
     show_button = False
 
-    if user.user_type == 'labour':
+    if user.user_type == 'service_experts':
         
-        request = LaborRequest.query.filter_by(user_id=current_user.id, labor_id=user.id).first()
+        request = ServiceExpertRequest.query.filter_by(user_id=current_user.id, service_expert_id=user.id).first()
 
         if request:
             
@@ -178,7 +178,7 @@ def user_profile(user_id):
             request_status = "No Request"
             show_button = True
 
-        labor_details = {
+        service_expert_details = {
             "id": user.id,
             "username": user.username,
             "skills": json.loads(user.skills) if user.skills else [],
@@ -239,7 +239,7 @@ def user_profile(user_id):
         notifications=notifications,
         groups=groups,
         users=users,
-        labor_details=labor_details,
+        service_expert_details=service_expert_details,
         show_button=show_button, avg_rating=avg_rating
     )
 
@@ -248,16 +248,16 @@ def send_profile_view_notification(to_email, viewer_username, viewer_user_id):
     chat_link = url_for('chat', user_id=viewer_user_id, _external=True) 
 
     msg = Message(
-        subject="Someone viewed your profile on Soch Factory!",
+        subject="Someone viewed your profile on SkillServeX!",
         recipients=[to_email],
         body=(f"Hello,\n\n"
-              f"{viewer_username} just visited your profile on Soch Factory! 🎉\n\n"
+              f"{viewer_username} just visited your profile on SkillServeX! 🎉\n\n"
               f"Check out their profile here: {viewer_profile_link}\n"
               f"Start a chat here: {chat_link}\n\n"
               "Don't miss out on connecting with them!\n\n"
-              "Thank you for being a part of Soch Factory.\n\n"
+              "Thank you for being a part of SkillServeX.\n\n"
               "Best Regards,\n"
-              "The Service Sathi Team 🤝")
+              "The SkillServeX Team 🤝")
     )
     mail.send(msg)
 
@@ -280,7 +280,10 @@ def profile(user_id):
             avg_rating = sum(rating.rating for rating in ratings) / len(ratings)
         else:
             avg_rating = 0
-        return render_template('profile.html', user=user, unread_count=unread_count, notifications=notifications, groups=groups, users=users, groupss=groupss, avg_rating=avg_rating)
+        service_requests = ServiceExpertRequest.query.filter_by(service_expert_id=user.id, status='arrived').all()
+        total_earnings = sum(req.service_expert.hourly_charge for req in service_requests if req.service_expert and req.service_expert.hourly_charge)
+        user.total_earnings = total_earnings
+        return render_template('profile.html', user=user, unread_count=unread_count, notifications=notifications, groups=groups, users=users, groupss=groupss, avg_rating=avg_rating, total_earnings=total_earnings)
     else:
         flash('Please log in to access your profile.')
         return redirect(url_for('login'))
@@ -303,7 +306,7 @@ def process_payment():
     db.session.add(subscription)
     db.session.commit()
 
-    admin_email = 'factorysoch@gmail.com' 
+    admin_email = 'multimosaic.help@gmail.com' 
     msg = Message('New Subscription Alert',
                   recipients=[admin_email])
     msg.body = f"""
@@ -320,7 +323,7 @@ Subscription Details:
 - Expiry Date: {expiry_date if expiry_date else 'Lifetime'}
 
 Best regards,
-The Service Sathi Team 🤝
+The SkillServeX Team 🤝
     """
     mail.send(msg)
 
@@ -426,7 +429,7 @@ Subscription Details:
 Thank you for subscribing!
 
 Best regards,
-The Service Sathi Team 🤝
+The SkillServeX Team 🤝
     """
     mail.send(msg)
 
@@ -449,9 +452,9 @@ class User(UserMixin, db.Model):
     hourly_charge = db.Column(db.Float)
     points = db.Column(db.Integer, default=0)
     address = db.Column(db.String(255), nullable=True)
-    address_labour = db.Column(db.String(255), nullable=True)
+    address_service_experts = db.Column(db.String(255), nullable=True)
     phone = db.Column(db.String(15), nullable=True)
-    phone_labour = db.Column(db.String(15), nullable=True)
+    phone_service_experts = db.Column(db.String(15), nullable=True)
     skills = db.Column(db.JSON, nullable=True)
     work_experience = db.Column(db.Integer, nullable=True)
     subscription_status = db.Column(db.String(50), nullable=True)
@@ -461,7 +464,9 @@ class User(UserMixin, db.Model):
     availability_schedule = db.Column(db.Text, nullable=True)  
     portfolio = db.Column(db.Text, nullable=True)  
     profile_verification = db.Column(db.Text, nullable=True, default="Pending Verification")
-    user_type = db.Column(db.String(50), nullable=False, default='normal_user')  
+    user_type = db.Column(db.String(50), nullable=False, default='normal_user') 
+    total_earnings = db.Column(db.Float, default=0.0)
+ 
     def get_enrollment_number(self):
         return self.email 
     
@@ -546,7 +551,7 @@ def promote_to_admin(group_id, user_id):
             body=f"Dear {membership.user.username},\n\n"
                  f"You have been promoted to admin in the group '{group.name}'.\n\n"
                  f"Click here to view your groups: {group_list_url}\n\n"
-                 "Best regards,\nThe Service Sathi Team 🤝"
+                 "Best regards,\nThe SkillServeX Team 🤝"
         )
         mail.send(msg)
 
@@ -589,7 +594,7 @@ def demote_from_admin(group_id, user_id):
             body=f"Dear {membership.user.username},\n\n"
                  f"You have been demoted from admin in the group '{group.name}'.\n\n"
                  f"Click here to view your groups: {group_list_url}\n\n"
-                 "Best regards,\nThe Service Sathi Team 🤝"
+                 "Best regards,\nThe SkillServeX Team 🤝"
         )
         mail.send(msg)
 
@@ -745,7 +750,7 @@ def join_group(group_id):
                 body=f"Dear Group Admin,\n\n"
                      f"User {current_user.username} has joined your public group '{group.name}'.\n\n"
                      f"View all your groups here: {group_list_url}\n\n"
-                     "Best regards,\nThe Service Sathi Team 🤝"
+                     "Best regards,\nThe SkillServeX Team 🤝"
             )
             mail.send(msg)
 
@@ -769,7 +774,7 @@ def join_group(group_id):
                 body=f"Dear Group Admin,\n\n"
                      f"User {current_user.username} has requested to join your private group '{group.name}'.\n\n"
                      f"View all your groups here: {group_list_url}\n\n"
-                     "Best regards,\nThe Service Sathi Team 🤝"
+                     "Best regards,\nThe SkillServeX Team 🤝"
             )
             mail.send(msg)
 
@@ -827,7 +832,7 @@ def approve_member(membership_id):
                 body=f"Dear {user.username},\n\n"
                      f"Your request to join the group '{group.name}' has been approved by the group admin.\n\n"
                      f"You can view your groups here: {group_list_url}\n\n"
-                    "Best regards,\nThe Service Sathi Team 🤝"
+                    "Best regards,\nThe SkillServeX Team 🤝"
         )
         mail.send(msg)
 
@@ -869,7 +874,7 @@ def reject_member(membership_id):
                 body=f"Dear {user.username},\n\n"
                      f"Unfortunately, your request to join the group '{group.name}' has been rejected by the group admin.\n\n"
                      f"You can view all your groups here: {group_list_url}\n\n"
-                     "Best regards,\nThe Service Sathi Team 🤝"
+                     "Best regards,\nThe SkillServeX Team 🤝"
         )
         mail.send(msg)
 
@@ -993,16 +998,15 @@ def group_chat_updates(group_id):
 def fromjson_filter(value):
     return json.loads(value)
 
-api_keys = os.getenv('GENAI_API_KEY')
-genai.configure(api_key=api_keys)
+genai.configure(api_key="api_key")
 
-def analyze_labour_details(details):
+def analyze_service_experts_details(details):
     model = genai.GenerativeModel('gemini-1.5-flash')
 
     analysis_prompt = f"""
-    Verify the authenticity of the following labour profile details. Check if the skills, experience, and other provided data seem realistic. Provide an assessment of whether this is a real or fake profile.
+    Verify the authenticity of the following service_experts profile details. Check if the skills, experience, and other provided data seem realistic. Provide an assessment of whether this is a real or fake profile.
     
-    Labour Details:
+    Service Expert Details:
     {json.dumps(details, indent=2)}
     
     Response should only be:
@@ -1032,9 +1036,9 @@ def edit_profile():
         if user_type == 'normal_user':
             current_user.address = request.form.get('address')
             current_user.phone = request.form.get('phone')
-        elif user_type == 'labour':
-            current_user.address_labour = request.form.get('address_labour')
-            current_user.phone_labour = request.form.get('phone_labour')
+        elif user_type == 'service_experts':
+            current_user.address_service_experts = request.form.get('address_service_experts')
+            current_user.phone_service_experts = request.form.get('phone_service_experts')
           
             skills_list = request.form.getlist('skills[]')  
             current_user.skills = json.dumps(skills_list)
@@ -1114,24 +1118,23 @@ def edit_profile():
 
             current_user.certificates = json.dumps(updated_certificates)
 
-            labour_details = {
+            service_experts_details = {
                 "username": username,
-                "address": request.form.get('address_labour'),
-                "phone": request.form.get('phone_labour'),
+                "address": request.form.get('address_service_experts'),
+                "phone": request.form.get('phone_service_experts'),
                 "skills": skills_list,
                 "hourly_charge": request.form.get('hourly_charge'),
                 "work_experience": request.form.get('work_experience', 0),
                 "availability_schedule": schedule
             }
 
-            verification_response = analyze_labour_details(labour_details)
+            # verification_response = analyze_service_experts_details(service_experts_details)
 
-            current_user.profile_verification = verification_response if verification_response else "Verification Failed"
+            # current_user.profile_verification = verification_response if verification_response else "Verification Failed"
 
         db.session.commit()
         flash('Profile updated successfully!', 'success')
         return redirect(url_for('profile', user_id=current_user.id))
-
     
     notifications = Notification.query.filter_by(user_id=current_user.id).order_by(Notification.id.desc()).limit(10).all()
     unread_count = Notification.query.filter_by(user_id=current_user.id, is_read=False).count()
@@ -1172,8 +1175,10 @@ from opencage.geocoder import OpenCageGeocode
 from geopy.exc import GeocoderTimedOut
 from geopy.distance import geodesic
 
-api_key = os.getenv('OPENCAGE_API_KEY') 
-geocoder = OpenCageGeocode(api_key)
+
+API_KEY = '4fb4212d14ce46648b9cb9bef37ad7c4'  
+geocoder = OpenCageGeocode(API_KEY)
+
 
 def geocode_with_retry(address, max_retries=3, timeout=10):
     retries = 0
@@ -1191,10 +1196,7 @@ def geocode_with_retry(address, max_retries=3, timeout=10):
 
 from twilio.rest import Client
 
-account_sid = os.getenv('TWILIO_ACCOUNT_SID')
-auth_token = os.getenv('TWILIO_AUTH_TOKEN')
-
-client = Client(account_sid, auth_token)
+client = Client('api_key', 'api_key')
 
 def send_whatsapp_notification(to_phone, message_body):
     try:
@@ -1207,58 +1209,53 @@ def send_whatsapp_notification(to_phone, message_body):
     except Exception as e:
         return False, f"Error sending WhatsApp message: {str(e)}"
 
-@app.route('/request_labor/<int:labor_id>', methods=['POST'])
+@app.route('/request_service_expert/<int:service_expert_id>', methods=['POST'])
 @login_required
-def request_labor(labor_id):
-    labor = User.query.get(labor_id)
+def request_service_expert(service_expert_id):
+    service_expert = User.query.get(service_expert_id)
     user = current_user
 
-    if not labor:
-        flash("Labor not found.", "danger")
+    if not service_expert:
+        flash("Service Expert not found.", "danger")
         return redirect(url_for('home'))
-
     
-    if user.subscription_status == 'Active':
-        
+    if user.subscription_status == 'Active': 
         pass
-    else:
-        
-        
-        pending_request = LaborRequest.query.filter_by(user_id=user.id, status='pending').first()
+    else:    
+        pending_request = ServiceExpertRequest.query.filter_by(user_id=user.id, status='pending').first()
 
         if pending_request:
             flash("You already have a pending request. Please wait for it to be processed.", "danger")
             return redirect(url_for('home'))
 
         
-        total_requests = LaborRequest.query.filter_by(user_id=user.id).count()
+        total_requests = ServiceExpertRequest.query.filter_by(user_id=user.id).count()
         if total_requests >= 1000000:
             flash("You need to upgrade your subscription to make more requests.", "danger")
             return redirect(url_for('home'))
 
     
     token = ''.join(random.choices(string.ascii_letters + string.digits, k=16))
-    
-    
-    new_request = LaborRequest(
+    description = request.form.get('description', '').strip()
+    new_request = ServiceExpertRequest(
         user_id=user.id,
-        labor_id=labor.id,
+        service_expert_id=service_expert.id,
         token=token,
-        status='pending'  
+        status='pending',
+        description=description 
     )
     db.session.add(new_request)
     db.session.commit()
-
     
     confirm_url = url_for('confirm_request', token=token, _external=True)
     reject_url = url_for('reject_request', token=token, _external=True)
 
-    msg = Message('Labor Request',
-                  recipients=[labor.email],
+    msg = Message('Service Expert Request',
+                  recipients=[service_expert.email],
                   body=f"""
-Hello {labor.username},
+Hello {service_expert.username},
 
-You have a new request for labor from {user.username}.
+You have a new request for service_expert from {user.username}.
 
 You can either confirm or reject the request:
 
@@ -1270,20 +1267,20 @@ User's location: {user.address}
 User's phone number: {user.phone}
 
 Best Regards,
-The Service Sathi Team 🤝
+The SkillServeX Team 🤝
                   """)
 
     try:
         mail.send(msg)
-        flash("Request has been sent to the labor.", "success")
+        flash("Request has been sent to the service_expert.", "success")
     except Exception as e:
         flash(f"Error sending email: {str(e)}", "danger")
 
     
-    whatsapp_message_to_labor = f"""
-Hello {labor.username},
+    whatsapp_message_to_service_expert = f"""
+Hello {service_expert.username},
 
-You have a new labor request from {user.username}.
+You have a new service_expert request from {user.username}.
 
 You can either confirm or reject the request:
 
@@ -1295,24 +1292,276 @@ User's location: {user.address}
 User's phone number: {user.phone}
 
 Best Regards,
-The Service Sathi Team 🤝
+The SkillServeX Team 🤝
     """
 
     
-    is_sent, response = send_whatsapp_notification(labor.phone_labour, whatsapp_message_to_labor)
+    is_sent, response = send_whatsapp_notification(service_expert.phone_service_experts, whatsapp_message_to_service_expert)
     
     if is_sent:
-        flash("WhatsApp notification sent to labor successfully.", "success")
+        flash("WhatsApp notification sent to service_expert successfully.", "success")
     else:
-        flash(f"Error sending WhatsApp notification to labor: {response}", "danger")
+        flash(f"Error sending WhatsApp notification to service_expert: {response}", "danger")
 
-    return redirect(url_for('home'))
+    return redirect(url_for('my_requests'))
+
+@app.route('/my_requests')
+@login_required
+def my_requests():
+    user_requests = ServiceExpertRequest.query.filter_by(user_id=current_user.id).all()
+    unread_count = Notification.query.filter_by(user_id=current_user.id, is_read=False).count()
+    notifications = Notification.query.filter_by(user_id=current_user.id).order_by(Notification.id.desc()).limit(10).all()
+    avg_ratings = {}
+    for req in user_requests:
+        service_expert_id = req.service_expert_id
+        ratings = Rating.query.filter_by(rated_user_id=service_expert_id).all()
+        if ratings:
+            avg = sum(r.rating for r in ratings) / len(ratings)
+        else:
+            avg = 0
+        avg_ratings[service_expert_id] = round(avg, 1)
+    rated_service_experts = set()
+    user_ratings = Rating.query.filter_by(user_id=current_user.id).all()
+    for r in user_ratings:
+        rated_service_experts.add(r.rated_user_id)
+    return render_template('my_requests.html', requests=user_requests, unread_count=unread_count, 
+            notifications=notifications, avg_ratings=avg_ratings,
+    rated_service_experts=rated_service_experts)
 
 from random import randint
 
+@app.route('/service_expert_requests')
+@login_required
+def service_expert_requests():
+    requests_list = ServiceExpertRequest.query.filter_by(service_expert_id=current_user.id).all()
+    unread_count = Notification.query.filter_by(user_id=current_user.id, is_read=False).count()
+    notifications = Notification.query.filter_by(user_id=current_user.id).order_by(Notification.id.desc()).limit(10).all()
+    return render_template('service_expert_requests.html', requests=requests_list, unread_count=unread_count, 
+            notifications=notifications)
+
+@app.route('/service_expert_arrived/<int:request_id>', methods=['POST'])
+@login_required
+def service_expert_arrived(request_id):
+    service_expert_request = ServiceExpertRequest.query.filter_by(id=request_id, service_expert_id=current_user.id, status='confirmed').first()
+    if not service_expert_request:
+        flash("Request not found or not eligible for arrival confirmation.", "danger")
+        return redirect(url_for('service_expert_requests'))
+    
+    entered_pin = request.form.get('pin')
+    if str(entered_pin) == str(service_expert_request.user_pin):
+        service_expert_request.status = 'arrived'
+        db.session.commit()
+        
+        user = User.query.get(service_expert_request.user_id)
+        service_expert = User.query.get(service_expert_request.service_expert_id)
+        service_expert.total_earnings = (service_expert.total_earnings or 0) + service_expert.hourly_charge
+        db.session.commit()
+
+        user_msg = Message(
+            'Service Expert Arrival Confirmed',
+            recipients=[user.email],
+            body=f"""
+Hello {user.username},
+
+The service_expert {service_expert.username} has confirmed his arrival at your location.
+Please wait while they complete the work.
+
+Best Regards,
+The SkillServeX Team
+            """
+        )
+        service_expert_msg = Message(
+            'Arrival Confirmed',
+            recipients=[service_expert.email],
+            body=f"""
+Hello {service_expert.username},
+
+You have successfully confirmed your arrival for the request from {user.username}.
+Please proceed with the work and mark it as completed when done.
+
+Best Regards,
+The SkillServeX Team
+            """
+        )
+        try:
+            mail.send(user_msg)
+            mail.send(service_expert_msg)
+        except Exception as e:
+            flash(f"Error sending email: {str(e)}", "danger")
+        
+        whatsapp_msg_to_user = f"""
+Hello {user.username},
+
+The service_expert {service_expert.username} has confirmed his arrival at your location.
+Please wait while they complete the work.
+
+Best Regards,
+The SkillServeX Team
+        """
+        whatsapp_msg_to_service_expert = f"""
+Hello {service_expert.username},
+
+You have successfully confirmed your arrival for the request from {user.username}.
+Please proceed with the work and mark it as completed when done.
+
+Best Regards,
+The SkillServeX Team
+        """
+        send_whatsapp_notification(user.phone, whatsapp_msg_to_user)
+        send_whatsapp_notification(service_expert.phone_service_experts, whatsapp_msg_to_service_expert)
+        
+        flash("Arrival confirmed. Please click 'Work Completed' once done.", "success")
+    else:
+        flash("Incorrect PIN. Please try again.", "danger")
+    
+    return redirect(url_for('service_expert_requests'))
+
+@app.route('/complete_request/<int:request_id>', methods=['POST'])
+@login_required
+def complete_request(request_id):
+    service_expert_request = ServiceExpertRequest.query.filter_by(id=request_id, service_expert_id=current_user.id, status='arrived').first()
+    if not service_expert_request:
+        flash("Request not found or not eligible for completion.", "danger")
+        return redirect(url_for('service_expert_requests'))
+    
+    service_expert_request.status = 'completed'
+    db.session.commit()
+
+    user = User.query.get(service_expert_request.user_id)
+    service_expert = User.query.get(service_expert_request.service_expert_id)
+
+    user_msg = Message(
+        'Work Completed',
+        recipients=[user.email],
+        body=f"""
+Hello {user.username},
+
+The service_expert {service_expert.username} has marked the work as completed.
+You may now provide your feedback and rating.
+
+Best Regards,
+The SkillServeX Team
+        """
+    )
+    service_expert_msg = Message(
+        'Work Completed',
+        recipients=[service_expert.email],
+        body=f"""
+Hello {service_expert.username},
+
+You have successfully marked the work as completed for the request from {user.username}.
+Thank you for using our service.
+
+Best Regards,
+The SkillServeX Team
+        """
+    )
+    try:
+        mail.send(user_msg)
+        mail.send(service_expert_msg)
+    except Exception as e:
+        flash(f"Error sending email: {str(e)}", "danger")
+    
+    whatsapp_msg_to_user = f"""
+Hello {user.username},
+
+The service_expert {service_expert.username} has marked the work as completed.
+Please provide your feedback and rating.
+
+Best Regards,
+The SkillServeX Team
+    """
+    whatsapp_msg_to_service_expert = f"""
+Hello {service_expert.username},
+
+You have successfully marked the work as completed for the request from {user.username}.
+Thank you for using our service.
+
+Best Regards,
+The SkillServeX Team
+    """
+    send_whatsapp_notification(user.phone, whatsapp_msg_to_user)
+    send_whatsapp_notification(service_expert.phone_service_experts, whatsapp_msg_to_service_expert)
+
+    flash("Work marked as complete.", "success")
+    return redirect(url_for('service_expert_requests'))
+
+@app.route('/cancel_request/<int:request_id>', methods=['POST'])
+@login_required
+def cancel_request(request_id):
+    service_expert_request = ServiceExpertRequest.query.filter_by(id=request_id).first()
+    if not service_expert_request:
+        flash("Request not found.", "danger")
+        return redirect(url_for('my_requests'))
+    
+    if service_expert_request.status in ['pending', 'confirmed']:
+        service_expert_request.status = 'cancel'
+        db.session.commit()
+
+        user = User.query.get(service_expert_request.user_id)
+        service_expert = User.query.get(service_expert_request.service_expert_id)
+
+        user_msg = Message(
+            'Service Expert Request Canceled',
+            recipients=[user.email],
+            body=f"""
+Hello {user.username},
+
+Your service_expert request to {service_expert.username} has been canceled.
+You may now send a new request if needed.
+
+Best Regards,
+The SkillServeX Team
+            """
+        )
+        service_expert_msg = Message(
+            'Service Expert Request Canceled',
+            recipients=[service_expert.email],
+            body=f"""
+Hello {service_expert.username},
+
+The service_expert request from {user.username} has been canceled.
+You may now await new requests.
+
+Best Regards,
+The SkillServeX Team
+            """
+        )
+        try:
+            mail.send(user_msg)
+            mail.send(service_expert_msg)
+        except Exception as e:
+            flash(f"Error sending email: {str(e)}", "danger")
+
+        whatsapp_msg_to_user = f"""
+Hello {user.username},
+
+Your service_expert request to {service_expert.username} has been canceled.
+You may now send a new request if needed.
+
+Best Regards,
+The SkillServeX Team
+        """
+        whatsapp_msg_to_service_expert = f"""
+Hello {service_expert.username},
+
+The service_expert request from {user.username} has been canceled.
+You may now await new requests.
+
+Best Regards,
+The SkillServeX Team
+        """
+        send_whatsapp_notification(user.phone, whatsapp_msg_to_user)
+        send_whatsapp_notification(service_expert.phone_service_experts, whatsapp_msg_to_service_expert)
+        
+        flash("Request has been canceled.", "success")
+    else:
+        flash("This request cannot be canceled.", "danger")
+    return redirect(url_for('my_requests'))
+
 @app.route('/confirm_request/<token>', methods=['GET'])
 def confirm_request(token):
-    request = LaborRequest.query.filter_by(token=token, status='pending').first()
+    request = ServiceExpertRequest.query.filter_by(token=token, status='pending').first()
 
     if not request:
         flash("Invalid or expired token.", "danger")
@@ -1326,15 +1575,16 @@ def confirm_request(token):
     
     request.status = 'confirmed'
     request.confirmed_at = datetime.now()
+    request.user_pin = random.randint(1000, 9999)
     db.session.commit()
 
     
     user = User.query.get(request.user_id)
-    labor = User.query.get(request.labor_id)
+    service_expert = User.query.get(request.service_expert_id)
 
     
     points_increase = 5 + randint(0, 5)  
-    labor.points += points_increase  
+    service_expert.points += points_increase  
     db.session.commit()
 
     
@@ -1345,40 +1595,45 @@ def confirm_request(token):
         user_map_url = "Location unavailable"
 
     
-    labor_coords = geocode_with_retry(labor.address_labour)  
-    if labor_coords:
-        labor_live_location_url = f"https://www.google.com/maps?q={labor_coords[0]},{labor_coords[1]}"
+    service_expert_coords = geocode_with_retry(service_expert.address_service_experts)  
+    if service_expert_coords:
+        service_expert_live_location_url = f"https://www.google.com/maps?q={service_expert_coords[0]},{service_expert_coords[1]}"
     else:
-        labor_live_location_url = "Live location unavailable"
+        service_expert_live_location_url = "Live location unavailable"
 
     
     user_msg = Message(
-        'Labor Request Confirmed',
+        'Service Expert Request Confirmed',
         recipients=[user.email],
         body=f"""
 Hello {user.username}, 
 
-The labor {labor.username} has confirmed your request. You can now proceed with the task. 
+The service_expert {service_expert.username} has confirmed your request. You can now proceed with the task. 
 
-Labor's Name: {labor.username}
-Labor's Location: {labor.address_labour}
-Labor's phone number: {labor.phone_labour}
-Labor's Per Hour Charge: {labor.hourly_charge}
-Live Location: {labor_live_location_url}
+Service Expert's Name: {service_expert.username}
+Service Expert's Location: {service_expert.address_service_experts}
+Service Expert's phone number: {service_expert.phone_service_experts}
+Service Expert's Fixed Visit Charge: {service_expert.hourly_charge}
+
+A fixed visit charge will be collected. Additional charges may apply after checking the actual work at your home.
+
+Live Location: {service_expert_live_location_url}
+
+User's Confirmation PIN: {request.user_pin}
 
 Best Regards,
-The Service Sathi Team 🤝
+The SkillServeX Team 🤝
 """
     )
 
     
-    labor_msg = Message(
-        'You Confirmed a Labor Request',
-        recipients=[labor.email],
+    service_expert_msg = Message(
+        'You Confirmed a Service Expert Request',
+        recipients=[service_expert.email],
         body=f"""
-Hello {labor.username},
+Hello {service_expert.username},
 
-You have confirmed the labor request from {user.username}. 
+You have confirmed the service_expert request from {user.username}. 
 
 User's Name: {user.username}
 User's Address: {user.address}
@@ -1388,36 +1643,39 @@ User's Location on Map: {user_map_url}
 You have earned {points_increase} points for confirming this request.
 
 Best Regards,
-The Service Sathi Team 🤝
+The SkillServeX Team 🤝
         """
     )
 
     try:
         
         mail.send(user_msg)
-        mail.send(labor_msg)
-        flash(f"Labor has confirmed the request, and notifications have been sent. {points_increase} points added to {labor.username}.", "success")
+        mail.send(service_expert_msg)
+        flash(f"Service Expert has confirmed the request, and notifications have been sent. {points_increase} points added to {service_expert.username}.", "success")
     except Exception as e:
         flash(f"Error sending email: {str(e)}", "danger")
 
     whatsapp_msg_to_user = f"""
 Hello {user.username},
 
-The labor {labor.username} has confirmed your request. You can now proceed with the task. 
+The service_expert {service_expert.username} has confirmed your request. You can now proceed with the task. 
 
-Labor's Name: {labor.username}
-Labor's Location: {labor.address_labour}
-Labor's phone number: {labor.phone_labour}
-Labor's Per Hour Charge: {labor.hourly_charge}
-Live Location: {labor_live_location_url}
+Service Expert's Name: {service_expert.username}
+Service Expert's Location: {service_expert.address_service_experts}
+Service Expert's phone number: {service_expert.phone_service_experts}
+Service Expert's Fixed Visit Charge: {service_expert.hourly_charge}
+
+A fixed visit charge will be collected. Additional charges may apply after checking the actual work at your home.
+
+Live Location: {service_expert_live_location_url}
 
 Best Regards,
-The Service Sathi Team 🤝
+The SkillServeX Team 🤝
     """
-    whatsapp_msg_to_labor = f"""
-Hello {labor.username},
+    whatsapp_msg_to_service_expert = f"""
+Hello {service_expert.username},
 
-You have confirmed the labor request from {user.username}. 
+You have confirmed the service_expert request from {user.username}. 
 
 User's Name: {user.username}
 User's Address: {user.address}
@@ -1427,20 +1685,20 @@ User's Location on Map: {user_map_url}
 You have earned {points_increase} points for confirming this request.
 
 Best Regards,
-The Service Sathi Team 🤝
+The SkillServeX Team 🤝
     """
 
     
     send_whatsapp_notification(user.phone, whatsapp_msg_to_user)
 
     
-    send_whatsapp_notification(labor.phone_labour, whatsapp_msg_to_labor)
+    send_whatsapp_notification(service_expert.phone_service_experts, whatsapp_msg_to_service_expert)
 
-    return redirect(url_for('home'))
+    return redirect(url_for('service_expert_requests'))
 
 @app.route('/reject_request/<token>', methods=['GET'])
 def reject_request(token):
-    request = LaborRequest.query.filter_by(token=token, status='pending').first()
+    request = ServiceExpertRequest.query.filter_by(token=token, status='pending').first()
 
     if not request:
         flash("Invalid or expired token.", "danger")
@@ -1453,64 +1711,62 @@ def reject_request(token):
 
     
     user = User.query.get(request.user_id)
-    labor = User.query.get(request.labor_id)
+    service_expert = User.query.get(request.service_expert_id)
 
-    msg = Message('Labor Request Rejected',
+    msg = Message('Service Expert Request Rejected',
                   recipients=[user.email],
                   body=f"""
 Hello {user.username},
 
-Unfortunately, the labor {labor.username} has rejected your request.
+Unfortunately, the service_expert {service_expert.username} has rejected your request.
 
 Best Regards,
-The Service Sathi Team 🤝
+The SkillServeX Team 🤝
                   """)
 
     try:
         mail.send(msg)
-        flash("Labor has rejected the request.", "danger")
+        flash("Service Expert has rejected the request.", "danger")
     except Exception as e:
         flash(f"Error sending email: {str(e)}", "danger")
 
     whatsapp_msg_to_user = f"""
 Hello {user.username},
 
-Unfortunately, the labor {labor.username} has rejected your request.
+Unfortunately, the service_expert {service_expert.username} has rejected your request.
 
 Best Regards,
-The Service Sathi Team 🤝
+The SkillServeX Team 🤝
     """
     send_whatsapp_notification(user.phone, whatsapp_msg_to_user)
 
     return redirect(url_for('home'))
 
-class LaborRequest(db.Model):
-    __tablename__ = 'labor_requests'
+class ServiceExpertRequest(db.Model):
+    __tablename__ = 'service_expert_requests'
     confirmed_at = db.Column(db.DateTime, nullable=True) 
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)  
-    labor_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)  
+    service_expert_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)  
     token = db.Column(db.String(16), nullable=False, unique=True)  
     status = db.Column(db.String(10), default='pending', nullable=False)  
     created_at = db.Column(db.DateTime, default=datetime.utcnow)  
-
-    
+    user_pin = db.Column(db.Integer, nullable=True)
+    timestamp = db.Column(db.DateTime, default=datetime.utcnow)
+    skill = db.Column(db.String(100))
     user = db.relationship('User', foreign_keys=[user_id])
-    labor = db.relationship('User', foreign_keys=[labor_id])
-
+    service_expert = db.relationship('User', foreign_keys=[service_expert_id])
+    description = db.Column(db.Text, nullable=True)
     def __repr__(self):
-        return f"<LaborRequest id={self.id} user_id={self.user_id} labor_id={self.labor_id} status={self.status}>"
+        return f"<ServiceExpertRequest id={self.id} user_id={self.user_id} service_expert_id={self.service_expert_id} status={self.status}>"
     
 @app.route('/')
 @login_required
 def home():
-    
     unread_count = Notification.query.filter_by(user_id=current_user.id, is_read=False).count()
     notifications = Notification.query.filter_by(user_id=current_user.id).order_by(Notification.id.desc()).limit(10).all()
-
     user = current_user
 
-    
     all_groups = Group.query.order_by(func.random()).limit(3).all()
     users = User.query.all()
     groupss = Group.query.join(GroupMembership).filter(
@@ -1519,18 +1775,17 @@ def home():
         GroupMembership.is_admin == False
     ).all()
 
-    
     user_address = user.address
     if not user_address:
-        if user.user_type == 'labour':
+        if user.user_type == 'service_experts':
             flash(
-                "Your address is missing or invalid. Please update it in your profile. As a labourer, you won't be able to see labour profiles. If you need labor, please login with a normal user account.",
+                "Your address is missing or invalid. Please update it in your profile. As a service_expertser, you won't be able to see service_experts profiles. If you need service_expert, please login with a normal user account.",
                 "danger"
             )
         else:
             flash(
                 'Your address is missing or invalid. Please update it in your profile. Click <a href="/edit_profile">here</a> to update your address.',
-            "danger"
+                "danger"
             )
         return render_template(
             'home.html', 
@@ -1540,12 +1795,14 @@ def home():
             groups=all_groups, 
             users=users, 
             groupss=groupss,
-            labor_profiles=[]
+            service_expert_profiles=[],
+            service_expert_profiles_time_filtered=[],
+            service_expert_profiles_no_time=[],
+            all_service_expert_profiles=[]
         )
 
     print(f"Fetching location for user address: {user_address}")  
     user_coords = geocode_with_retry(user_address)
-    
     if not user_coords:
         flash("Unable to fetch your location. Please ensure your address is valid.", "danger")
         return render_template(
@@ -1556,137 +1813,127 @@ def home():
             groups=all_groups, 
             users=users, 
             groupss=groupss,
-            labor_profiles=[]
+            service_expert_profiles=[],
+            service_expert_profiles_time_filtered=[],
+            service_expert_profiles_no_time=[],
+            all_service_expert_profiles=[]
         )
 
-    
     current_day = datetime.now().strftime('%A').lower()  
     current_time = datetime.now().strftime('%H:%M')
-    current_time_obj = datetime.strptime(current_time, '%H:%M')  
+    current_time_obj = datetime.strptime(current_time, '%H:%M')
 
     print(f"Current Day: {current_day}, Current Time: {current_time}")  
 
-    
-    labor_profiles = []
-    labors = User.query.filter_by(user_type='labour').all()
-    
-    
-    labor_profiles_time_filtered = []
-    for labor in labors:
-        
-        labor_address = labor.address_labour
-        if not labor_address:
+    service_experts = User.query.filter_by(user_type='service_experts').all()
+
+    service_expert_profiles_time_filtered = []
+    for service_expert in service_experts:
+        service_expert_address = service_expert.address_service_experts
+        if not service_expert_address:
             continue  
-
-        labor_coords = geocode_with_retry(labor_address)
-        
-        if not labor_coords:
+        service_expert_coords = geocode_with_retry(service_expert_address)
+        if not service_expert_coords:
             continue
-
-        
-        distance = geodesic(user_coords, labor_coords).km
-        
+        distance = geodesic(user_coords, service_expert_coords).km
         if distance > 5:  
             continue
 
-        
-        if labor.availability_schedule:
-            schedule = json.loads(labor.availability_schedule)
-
-            if current_day in [day.lower() for day in schedule.get('days', [])]:  
+        if service_expert.availability_schedule:
+            schedule = json.loads(service_expert.availability_schedule)
+            if current_day in [day.lower() for day in schedule.get('days', [])]:
                 start_time = datetime.strptime(schedule['start_time'], '%H:%M')
                 end_time = datetime.strptime(schedule['end_time'], '%H:%M')
-
-                if end_time < start_time:  
-                    end_time += timedelta(days=1)  
-
-                
+                if end_time < start_time:
+                    end_time += timedelta(days=1)
                 if start_time <= current_time_obj <= end_time:
-                    request = LaborRequest.query.filter_by(user_id=user.id, labor_id=labor.id).first()
-                    request_status = "Pending"
-                    show_button = True
-
+                    request = ServiceExpertRequest.query.filter_by(user_id=user.id, service_expert_id=service_expert.id).order_by(ServiceExpertRequest.id.desc()).first()
                     if request:
                         if request.status == 'confirmed':
                             request_status = "Confirmed"
                             show_button = False
                         elif request.status == 'rejected':
                             request_status = "Rejected"
-                            show_button = False
+                            show_button = True
+                        elif request.status == 'cancel':
+                            request_status = "Canceled"
+                            show_button = True
+                        elif request.status == 'completed':
+                            request_status = "Completed"
+                            show_button = True
                         else:
                             request_status = "Pending"
-                            show_button = False 
+                            show_button = False
+                    else:
+                        request_status = "Not Requested"
+                        show_button = True
 
-                    labor_profiles_time_filtered.append({
-                        "id": labor.id,
-                        "username": labor.username,
-                        "skills": json.loads(labor.skills),
+                    service_expert_profiles_time_filtered.append({
+                        "id": service_expert.id,
+                        "username": service_expert.username,
+                        "skills": json.loads(service_expert.skills),
                         "distance": round(distance, 2),
                         "availability": f"{schedule['start_time']} - {schedule['end_time']}",
                         "status": request_status,
                         "show_button": show_button,
-                        "address": labor.address_labour,
-                        "hourly_charge": labor.hourly_charge
+                        "address": service_expert.address_service_experts,
+                        "hourly_charge": service_expert.hourly_charge
                     })
 
-    
-    labor_profiles_no_time = []
-    for labor in labors:
-        
-        labor_address = labor.address_labour
-        if not labor_address:
+    service_expert_profiles_no_time = []
+    for service_expert in service_experts:
+        service_expert_address = service_expert.address_service_experts
+        if not service_expert_address:
             continue  
-
-        labor_coords = geocode_with_retry(labor_address)
-        
-        if not labor_coords:
+        service_expert_coords = geocode_with_retry(service_expert_address)
+        if not service_expert_coords:
             continue
-
-        
-        distance = geodesic(user_coords, labor_coords).km
-        
+        distance = geodesic(user_coords, service_expert_coords).km
         if distance > 5:  
             continue
 
-        
-        request = LaborRequest.query.filter_by(user_id=user.id, labor_id=labor.id).first()
-        request_status = "Pending"
-        show_button = True
-
+        request = ServiceExpertRequest.query.filter_by(user_id=user.id, service_expert_id=service_expert.id).order_by(ServiceExpertRequest.id.desc()).first()
         if request:
             if request.status == 'confirmed':
                 request_status = "Confirmed"
                 show_button = False
             elif request.status == 'rejected':
                 request_status = "Rejected"
-                show_button = False
+                show_button = True
+            elif request.status == 'cancel':
+                request_status = "Canceled"
+                show_button = True
+            elif request.status == 'completed':
+                request_status = "Completed"
+                show_button = True
             else:
                 request_status = "Pending"
-                show_button = False 
+                show_button = False
+        else:
+            request_status = "Not Requested"
+            show_button = True
 
-        labor_profiles_no_time.append({
-            "id": labor.id,
-            "username": labor.username,
-            "skills": json.loads(labor.skills),
+        service_expert_profiles_no_time.append({
+            "id": service_expert.id,
+            "username": service_expert.username,
+            "skills": json.loads(service_expert.skills),
             "distance": round(distance, 2),
             "status": request_status,
             "show_button": show_button,
-            "address": labor.address_labour,
-            "hourly_charge": labor.hourly_charge
+            "address": service_expert.address_service_experts,
+            "hourly_charge": service_expert.hourly_charge
         })
 
-    all_labor_profiles = []
-    for labor in labors:
-        
-        labor_skills = json.loads(labor.skills) if labor.skills else []
-        
-        all_labor_profiles.append({
-            "id": labor.id,
-            "username": labor.username,
-            "skills": labor_skills,
+    all_service_expert_profiles = []
+    for service_expert in service_experts:
+        service_expert_skills = json.loads(service_expert.skills) if service_expert.skills else []
+        all_service_expert_profiles.append({
+            "id": service_expert.id,
+            "username": service_expert.username,
+            "skills": service_expert_skills,
             "distance": "N/A",
-            "address": labor.address_labour,
-            "hourly_charge": labor.hourly_charge
+            "address": service_expert.address_service_experts,
+            "hourly_charge": service_expert.hourly_charge
         })
 
     return render_template(
@@ -1697,12 +1944,310 @@ def home():
         groups=all_groups,
         users=users,
         groupss=groupss,
-        labor_profiles=labor_profiles,
-        labor_profiles_time_filtered=labor_profiles_time_filtered,  
-        labor_profiles_no_time=labor_profiles_no_time,
-        all_labor_profiles=all_labor_profiles
+        service_expert_profiles_time_filtered=service_expert_profiles_time_filtered,  
+        service_expert_profiles_no_time=service_expert_profiles_no_time,
+        all_service_expert_profiles=all_service_expert_profiles
     )
 
+@app.route('/service_expert_profiles_filter', methods=['GET'])
+@login_required
+def service_expert_profiles_filter():
+    selected_skills = request.args.getlist('skills')
+    user = current_user
+
+    user_address = user.address
+    if not user_address:
+        return jsonify({'error': 'User address missing'}), 400
+    user_coords = geocode_with_retry(user_address)
+    if not user_coords:
+        return jsonify({'error': 'User location not found'}), 400
+
+    service_experts = User.query.filter_by(user_type='service_experts').all()
+    service_expert_profiles = []
+
+    for service_expert in service_experts:
+        service_expert_address = service_expert.address_service_experts
+        if not service_expert_address:
+            continue
+
+        service_expert_coords = geocode_with_retry(service_expert_address)
+        if not service_expert_coords:
+            continue
+
+        distance = geodesic(user_coords, service_expert_coords).km
+        if distance > 5:
+            continue
+        service_expert_skills = json.loads(service_expert.skills) if service_expert.skills else []
+        if not set(selected_skills).issubset(set(service_expert_skills)):
+            continue
+        service_expert_profiles.append({
+            "id": service_expert.id,
+            "username": service_expert.username,
+            "skills": service_expert_skills,
+            "distance": round(distance, 2),
+            "hourly_charge": service_expert.hourly_charge,
+            "address": service_expert.address_service_experts
+        })
+
+    return jsonify(service_expert_profiles)
+
+@app.route('/request_service_experts', methods=['POST'])
+@login_required
+def request_service_experts():
+    data = request.get_json()
+    selected_skill = data.get('skill')
+    issue_description = data.get('description', '').strip()
+    if not selected_skill:
+        return jsonify({'error': 'No skill selected'}), 400
+
+    selected_skill = selected_skill.lower().strip()
+    user = current_user
+    user_address = user.address
+    if not user_address:
+        return jsonify({'error': 'User address missing'}), 400
+
+    user_coords = geocode_with_retry(user_address)
+    if not user_coords:
+        return jsonify({'error': 'User location not found'}), 400
+
+    service_experts = User.query.filter_by(user_type='service_experts').all()
+    available_service_experts = []
+
+    for service_expert in service_experts:
+        service_expert_address = service_expert.address_service_experts
+        if not service_expert_address:
+            continue
+
+        service_expert_coords = geocode_with_retry(service_expert_address)
+        if not service_expert_coords:
+            continue
+
+        distance = geodesic(user_coords, service_expert_coords).km
+        if distance > 5:
+            continue
+
+        if service_expert.skills:
+            try:
+                service_expert_skills = json.loads(service_expert.skills)
+                service_expert_skills = [skill.lower().strip() for skill in service_expert_skills]
+            except Exception as e:
+                print(f"Error decoding skills for service_expert {service_expert.id}: {e}")
+                continue
+        else:
+            service_expert_skills = []
+
+        if selected_skill not in service_expert_skills:
+            continue
+
+        available_service_experts.append(service_expert)
+
+    print(f"Available service_experts for skill '{selected_skill}': {len(available_service_experts)}")
+    for service_expert in available_service_experts:
+        existing = ServiceExpertRequest.query.filter_by(
+            user_id=user.id,
+            service_expert_id=service_expert.id,
+            skill=selected_skill,
+            status='pending'
+        ).first()
+
+        if not existing:
+            try:
+                new_request = ServiceExpertRequest(
+                    user_id=user.id,
+                    service_expert_id=service_expert.id,
+                    skill=selected_skill,
+                    status='pending',
+                    timestamp=datetime.utcnow(),
+                    token=secrets.token_hex(8),
+                    description=issue_description
+                )
+                db.session.add(new_request)
+            except Exception as e:
+                print(f"Error creating request: {e}")
+                db.session.rollback()
+                continue
+
+        room = f'service_expert_{service_expert.id}'
+        socketio.emit('new_service_experts_request', {
+            'user_id': user.id,
+            'skill': selected_skill,
+            'username': user.username,
+            'address': user.address,
+            'description': issue_description,
+            'message': f"New {selected_skill} job request from {user.username} at {user.address}. Issue: {data.get('description', 'No details provided')}. Please respond if interested."
+        }, room=room)
+        print(f"Emitted new_service_experts_request to {room}")
+
+    try:
+        db.session.commit()
+    except Exception as e:
+        db.session.rollback()
+        print(f"Commit failed: {e}")
+        return jsonify({'error': 'Failed to send requests'}), 500
+
+    return jsonify({'message': 'Request sent to available Service Expert', 'available_count': len(available_service_experts)})
+
+@socketio.on('join')
+def on_join(data):
+    user_type = data.get('user_type')
+    user_id = data.get('user_id')
+
+    if user_type == 'service_experts':
+        room = f'service_expert_{user_id}'
+        join_room(room)
+        join_room('all_service_experts')
+        print(f"Service Expert {user_id} joined room {room}")
+    elif user_type == 'user':
+        room = f'user_{user_id}'
+        join_room(room)
+        print(f"User {user_id} joined room {room}")
+
+@socketio.on('accept_request')
+def handle_accept_request(data):
+    service_expert_id = data.get('service_expert_id')
+    user_id = data.get('user_id')
+    skill = data.get('skill')
+
+    print(f"Received accept_request from service_expert_id={service_expert_id} for user_id={user_id} and skill={skill}")
+
+    accepted_service_expert = User.query.get(service_expert_id)
+    user = User.query.get(user_id)
+
+    if not accepted_service_expert:
+        print(f"❌ Service Expert with ID {service_expert_id} not found.")
+        return
+    if not user:
+        print(f"❌ User with ID {user_id} not found.")
+        return
+    request_obj = ServiceExpertRequest.query.filter_by(user_id=user_id, service_expert_id=service_expert_id, status='pending').first()
+    other_pending_requests = ServiceExpertRequest.query.filter(
+        ServiceExpertRequest.user_id == user_id,
+        ServiceExpertRequest.skill == skill,
+        ServiceExpertRequest.status == 'pending',
+        ServiceExpertRequest.service_expert_id != service_expert_id
+    ).all()
+
+    for other_req in other_pending_requests:
+        db.session.delete(other_req)
+
+    if not request_obj:
+        print("❌ No pending request found for this user-service_expert combo.")
+        return
+    confirmation_pin = random.randint(1000, 9999)
+    request_obj.user_pin = confirmation_pin
+    request_obj.status = 'confirmed'
+
+    db.session.commit()
+
+    print(f"✅ Request confirmed. PIN: {confirmation_pin}")
+    msg = Message(
+        subject=f"{skill} Request Accepted",
+        recipients=[user.email],
+        body=f"""Hello {user.username},
+
+Your {skill} request has been accepted by {accepted_service_expert.username}.
+
+Service Expert Details:
+Name: {accepted_service_expert.username}
+Address: {accepted_service_expert.address_service_experts}
+Fixed Visit Charge: ₹{accepted_service_expert.hourly_charge}
+
+A fixed visit charge will be collected. Additional charges may apply after checking the actual work at your home.
+
+Your 4-digit confirmation PIN is: {confirmation_pin}
+
+Please keep this PIN safe for verification purposes.
+
+Thanks,
+Team Support"""
+    )
+    try:
+        mail.send(msg)
+        print("📧 Email sent to user.")
+    except Exception as e:
+        print("❌ Failed to send email:", e)
+    
+    whatsapp_msg_to_user = f"""
+Hello {user.username},
+
+Your {skill} request has been accepted by {accepted_service_expert.username}.
+
+Service Expert Details:
+Name: {accepted_service_expert.username}
+Location: {accepted_service_expert.address_service_experts}
+Phone: {accepted_service_expert.phone_service_experts}
+Fixed Visit Charge: ₹{accepted_service_expert.hourly_charge}
+
+A fixed visit charge will be collected. Additional charges may apply after checking the actual work at your home.
+
+Your Confirmation PIN: {confirmation_pin}
+
+Best Regards,
+The SkillServeX Team
+    """
+
+    send_whatsapp_notification(user.phone, whatsapp_msg_to_user)
+    socketio.emit('request_accepted', {
+        'service_expert_id': service_expert_id,
+        'message': f"{accepted_service_expert.username} has accepted your {skill} request.",
+        'redirect_url': url_for('my_requests'),
+        'service_expert_profile': {
+            'id': accepted_service_expert.id,
+            'username': accepted_service_expert.username,
+            'address': accepted_service_expert.address_service_experts,
+            'hourly_charge': accepted_service_expert.hourly_charge,
+            'confirmation_pin': confirmation_pin
+        }
+    }, room=f'user_{user_id}')
+
+    redirect_url = url_for('service_expert_requests')
+    print("🔁 Redirect URL for service_expert:", redirect_url)
+
+    socketio.emit('service_expert_accept_confirm', {
+        'message': f"You have accepted the {skill} request.",
+        'redirect_url': redirect_url
+    }, room=f'service_expert_{service_expert_id}')
+
+    socketio.emit('remove_service_experts_request', {
+        'message': f"The {skill} request has been accepted by another Service Expert.",
+        'user_id': user_id,
+        'skill': skill
+    }, room='all_service_experts')
+
+@app.route('/cancel_service_experts_request', methods=['POST'])
+@login_required
+def cancel_service_experts_request():
+    data = request.get_json()
+    user_id = data.get('user_id')
+
+    if not user_id:
+        return jsonify({'message': 'Invalid user ID'}), 400
+
+    pending_requests = ServiceExpertRequest.query.filter_by(user_id=user_id, status='pending').all()
+
+    if not pending_requests:
+        return jsonify({'message': 'No pending requests to cancel.'}), 200
+
+    for req in pending_requests:
+        skill = req.skill
+        db.session.delete(req)
+    other_pending_requests = ServiceExpertRequest.query.filter(
+        ServiceExpertRequest.user_id == user_id,
+        ServiceExpertRequest.skill == skill,
+        ServiceExpertRequest.status == 'pending',
+        ServiceExpertRequest.service_expert_id != current_user.id
+    ).all()
+
+    for other_req in other_pending_requests:
+        db.session.delete(other_req)
+
+    db.session.commit()
+    socketio.emit('remove_service_experts_request', {
+        'user_id': user_id,
+        'skill': skill
+    }, room='all_service_experts')
+
+    return jsonify({'message': 'Service Expert request cancelled successfully.'}), 200
 class Rating(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
@@ -1718,37 +2263,52 @@ class Rating(db.Model):
         self.rating = rating
 
 @app.route('/rate_user/<int:user_id>', methods=['POST'])
+@login_required
 def rate_user(user_id):
-    
     current_user_id = current_user.id
 
-    
     existing_rating = Rating.query.filter_by(user_id=current_user_id, rated_user_id=user_id).first()
     if existing_rating:
-        return jsonify({'success': False, 'message': 'You have already rated this user.'})
-    
-    
-    data = request.get_json()
-    rating_value = int(data['rating'])
+        if request.is_json:
+            return jsonify(success=False, message="You have already rated this user."), 400
+        flash("You have already rated this user.", "warning")
+        return redirect(url_for('my_requests'))
+
+    if request.is_json:
+        data = request.get_json()
+        try:
+            rating_value = int(data.get('rating'))
+        except (ValueError, TypeError):
+            return jsonify(success=False, message="Invalid rating provided."), 400
+    else:
+        try:
+            rating_value = int(request.form.get('rating'))
+        except (ValueError, TypeError):
+            flash("Invalid rating provided.", "danger")
+            return redirect(url_for('my_requests'))
 
     new_rating = Rating(user_id=current_user_id, rated_user_id=user_id, rating=rating_value)
-
     try:
         db.session.add(new_rating)
         db.session.commit()
-        
+
         ratings = Rating.query.filter_by(rated_user_id=user_id).all()
-        avg_rating = sum(rating.rating for rating in ratings) / len(ratings)
+        avg_rating = sum(r.rating for r in ratings) / len(ratings)
         
         rated_user = User.query.get(user_id)
         rated_user.avg_rating = avg_rating
         db.session.commit()
 
-        return jsonify({'success': True})
+        if request.is_json:
+            return jsonify(success=True, message="Rating submitted successfully!")
+        flash("Rating submitted successfully.", "success")
     except Exception as e:
         db.session.rollback()
-        return jsonify({'success': False, 'message': str(e)})
- 
+        if request.is_json:
+            return jsonify(success=False, message="Error submitting rating: " + str(e)), 500
+        flash("Error submitting rating: " + str(e), "danger")
+    return redirect(url_for('my_requests'))
+
 otp_storage = {}
 
 @app.route('/register', methods=['GET', 'POST'])
@@ -1877,16 +2437,16 @@ def login():
 
 def send_login_notification(user, remote_addr):
     msg = Message(
-        subject="New Login Notification on Soch Factory!",
+        subject="New Login Notification on SkillServeX!",
         recipients=[user.email],
         body=(
             f"Hello {user.username},\n\n"
-            f"You have logged in to your Soch Factory account from a new device.\n\n"
+            f"You have logged in to your SkillServeX account from a new device.\n\n"
             f"IP Address: {remote_addr}\n\n"
             "If this was not you, please change your password immediately and contact support.\n\n"
-            "Thank you for being a part of Soch Factory.\n\n"
+            "Thank you for being a part of SkillServeX.\n\n"
             "Best Regards,\n"
-            "The Service Sathi Team 🤝"
+            "The SkillServeX Team 🤝"
         )
     )
     mail.send(msg)
@@ -2232,7 +2792,7 @@ def send_email():
 
     for user in users:
         msg = Message(subject=subject,
-                      sender='factorysoch@gmail.com',  
+                      sender='multimosaic.help@gmail.com',  
                       recipients=[user.email])
         msg.body = message
         try:
@@ -2281,13 +2841,13 @@ def send_chat_notification(receiver_user_id, sender_username, message_content):
             recipients=[receiver.email],
             body=(
                 f"Dear User,\n\n"
-                f"You have received a new message from {sender_username} on Soch Factory! ✉️\n\n"
+                f"You have received a new message from {sender_username} on SkillServeX! ✉️\n\n"
                 f"Message Content: {message_content}\n\n"
                 f"You can view and reply to the message by clicking here: {chat_link}\n\n"
                 "Feel free to reply and connect!\n\n"
                 "Thank you for being a part of our community.\n\n"
                 "Best Regards,\n"
-                "The Service Sathi Team 🤝"
+                "The SkillServeX Team 🤝"
             )
         )
         mail.send(msg)
@@ -2407,12 +2967,12 @@ def send_follow_notification(to_email, follower_username, follower_user_id):
         recipients=[to_email],
         body=(
             f"Dear User,\n\n"
-            f"We are excited to inform you that {follower_username} has started following you on Soch Factory! 🎉\n\n"
+            f"We are excited to inform you that {follower_username} has started following you on SkillServeX! 🎉\n\n"
             f"You can view their profile here: {follower_profile_link}\n\n"
             "Feel free to connect and explore more!\n\n"
             "Thank you for being a part of our community.\n\n"
             "Best Regards,\n"
-            "The Service Sathi Team 🤝"
+            "The SkillServeX Team 🤝"
         )
     )
     mail.send(msg)
@@ -2462,7 +3022,7 @@ def send_otps():
     otp = random.randint(100000, 999999) 
     session['otp'] = otp 
     
-    msg = Message('Your OTP Code', sender='factorysoch@gmail.com', recipients=[email])
+    msg = Message('Your OTP Code', sender='multimosaic.help@gmail.com', recipients=[email])
     msg.body = f'Your OTP code is {otp}. It is valid for 10 minutes.'
     mail.send(msg)
     
@@ -2601,7 +3161,7 @@ def send_password_reset_email(email):
             "Your password has been successfully reset. You can now log in with your new password.\n\n"
             "If you did not request this change, please contact support immediately.\n\n"
             "Best Regards,\n"
-            "The Soch Factory Team"
+            "The SkillServeX Team"
         )
     )
     mail.send(msg)
@@ -2638,6 +3198,14 @@ def create_tables():
 @app.route('/ads.txt')
 def serve_ads_txt():
     return send_from_directory(os.getcwd(), 'ads.txt')
+
+@app.route('/robots.txt')
+def serve_robots_txt():
+    return send_from_directory('static', 'robots.txt', mimetype='text/plain')
+
+@app.route('/sitemap.xml')
+def serve_sitemap_xml():
+    return send_from_directory('static', 'sitemap.xml', mimetype='application/xml')
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000, debug=True)

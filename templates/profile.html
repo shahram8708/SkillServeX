@@ -78,25 +78,42 @@
         </div>
     </div> -->
 
-    {% if user.user_type == 'labour' %}
+    {% if user.user_type == 'service_experts' %}
     <div class="card mb-4 shadow-lg border-0 rounded-4">
         <div class="card-body">
             <h5 class="card-title text-primary mb-4">
-                <i class="fas fa-hard-hat"></i> Labour Information
+                <i class="fas fa-wallet me-1"></i> Total Earnings
+            </h5>
+            <div class="row">
+                <div class="col-md-12 mb-3">
+                    <h6 class="card-subtitle mb-2 text-muted">
+                        <span class="text-dark font-weight-bold">Total Earnings:</span>
+                        <span class="text-info">₹{{ user.total_earnings if user.total_earnings else '0.00' }}</span>
+                    </h6>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4 shadow-lg border-0 rounded-4">
+        <div class="card-body">
+            <h5 class="card-title text-primary mb-4">
+                <i class="fas fa-hard-hat"></i> Service Expert Information
             </h5>
 
             <div class="row">
                 <div class="col-md-6 mb-3">
                     <h6 class="card-subtitle mb-2 text-muted">
                         <span class="text-dark font-weight-bold">Work Address:</span>
-                        <span class="text-info">{{ user.address_labour if user.address_labour else 'Not provided'
+                        <span class="text-info">{{ user.address_service_experts if user.address_service_experts else
+                            'Not provided'
                             }}</span>
                     </h6>
                 </div>
 
                 <div class="col-md-6 mb-3">
                     <h6 class="card-subtitle mb-2 text-muted">
-                        <span class="text-dark font-weight-bold">Per Hour Charge:</span>
+                        <span class="text-dark font-weight-bold">Fixed Visit Charge:</span>
                         <span class="text-info">{{ user.hourly_charge if user.hourly_charge else 'Not provided'
                             }}</span>
                     </h6>
@@ -107,14 +124,16 @@
                 <div class="col-md-6 mb-3">
                     <h6 class="card-subtitle mb-2 text-muted">
                         <span class="text-dark font-weight-bold">Phone Number:</span>
-                        <span class="text-info">{{ user.phone_labour if user.phone_labour else 'Not provided' }}</span>
+                        <span class="text-info">{{ user.phone_service_experts if user.phone_service_experts else 'Not
+                            provided' }}</span>
                     </h6>
                     <p class="text-muted">
-                        If you need this labour for a task or work, simply call the number above to get in touch.
+                        If you need this service_experts for a task or work, simply call the number above to get in
+                        touch.
                     </p>
-                    {% if user.phone_labour %}
-                    <a href="tel:{{ user.phone_labour }}" class="btn btn-success mb-2 mt-2">
-                        <i class="fas fa-phone-alt"></i> Call This Labour
+                    {% if user.phone_service_experts %}
+                    <a href="tel:{{ user.phone_service_experts }}" class="btn btn-success mb-2 mt-2">
+                        <i class="fas fa-phone-alt"></i> Call This Service Expert
                     </a>
                     {% endif %}
                 </div>
@@ -135,7 +154,7 @@
             </div>
 
             <div class="mt-3">
-                <a href="#labourMoreInfo" class="btn btn-outline-primary btn-sm">
+                <a href="#service_expertsMoreInfo" class="btn btn-outline-primary btn-sm">
                     <i class="fas fa-info-circle"></i> More Details
                 </a>
             </div>

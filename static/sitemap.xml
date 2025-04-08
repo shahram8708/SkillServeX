@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset 
+  xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+
+  <url>
+    <loc>https://skillservex.onrender.com/</loc>
+    <lastmod>2025-04-07</lastmod>
+    <priority>1.00</priority>
+  </url>
+
+  <url>
+    <loc>https://skillservex.onrender.com/about</loc>
+    <lastmod>2025-04-07</lastmod>
+    <priority>0.80</priority>
+  </url>
+
+  <url>
+    <loc>https://skillservex.onrender.com</loc>
+    <lastmod>2025-04-07</lastmod>
+    <priority>0.85</priority>
+  </url>
+
+  <url>
+    <loc>https://skillservex.onrender.com/blog</loc>
+    <lastmod>2025-04-07</lastmod>
+    <priority>0.70</priority>
+  </url>
+
+  <url>
+    <loc>https://skillservex.onrender.com/contact</loc>
+    <lastmod>2025-04-07</lastmod>
+    <priority>0.60</priority>
+  </url>
+
+</urlset>

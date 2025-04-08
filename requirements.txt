@@ -10,3 +10,6 @@ Flask-Session
 flask-migrate
 google-generativeai
 requests
+opencage
+geopy
+twilio

@@ -1,0 +1,290 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+  <h2 class="mb-4 text-center">My Service Expert Requests</h2>
+  <div class="table-responsive shadow-sm">
+    <table class="table table-hover">
+      <thead class="bg-secondary text-white">
+        <tr>
+          <th>#</th>
+          <th>Service Expert Name</th>
+          <th>Skill</th>
+          <th>Description</th>
+          <th>Status</th>
+          <th>Confirmation PIN</th>
+          <th>Requested On</th>
+          <th>Service Expert Charges</th>
+          <th>Service Expert Address</th>
+          <th>Service Expert Contact</th>
+          <th class="text-center">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for req in requests|sort(attribute='created_at', reverse=True) %}
+        <tr id="request-{{ req.id }}">
+          <td>{{ loop.index }}</td>
+          <td>
+            <span style="cursor: pointer; color: #007bff; text-decoration: underline;" class="text-decoration-none"
+              data-toggle="modal" data-target="#userModal{{ req.id }}">
+              {{ req.service_expert.username }}
+            </span>
+
+            
+            <div class="modal fade" id="userModal{{ req.id }}" tabindex="-1" role="dialog"
+              aria-labelledby="userModalLabel{{ req.id }}" aria-hidden="true">
+              <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content shadow">
+                  <div class="modal-header">
+                    <h5 class="modal-title" id="userModalLabel{{ req.id }}">Service Expert Details</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                      <span aria-hidden="true">&times;</span>
+                    </button>
+                  </div>
+                  <div class="modal-body">
+                    <p><strong>Name:</strong> {{ req.service_expert.username }}</p>
+                    <p><strong>Email:</strong>
+                      {% if req.status in ['confirmed', 'arrived', 'completed'] %}
+                      <a href="mailto:{{ req.service_expert.email }}" class="text-decoration-none">{{ req.service_expert.email or 'N/A'
+                        }}</a>
+                      {% else %}
+                      <em>Visible after confirmation</em>
+                      {% endif %}
+                    </p>
+                    <p><strong>Phone:</strong>
+                      {% if req.status in ['confirmed', 'arrived', 'completed'] %}
+                      <a href="tel:{{ req.service_expert.phone_service_experts }}" class="text-decoration-none">{{ req.service_expert.phone_service_experts
+                        or 'N/A' }}</a>
+                      {% else %}
+                      <em>Visible after confirmation</em>
+                      {% endif %}
+                    </p>
+                    <p><strong>Address:</strong> <a
+                        href="https://www.google.com/maps/search/?q={{ req.service_expert.address_service_experts | urlencode }}"
+                        target="_blank" class="text-decoration-none">
+                        {{ req.service_expert.address_service_experts }}
+                      </a></p>
+                    <hr>
+                    <a href="{{ url_for('user_profile', user_id=req.service_expert.id) }}" class="btn btn-primary btn-sm"
+                      target="_blank">
+                      View Full Profile
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <br>
+            <small class="text-muted">Total Rating: {{ avg_ratings.get(req.service_expert_id, 0) }} / 5</small>
+          </td>
+          <td>{{ req.skill or 'No skill provided' }}</td>
+          <td>
+            {% if req.description and req.description|length > 10 %}
+            <span class="text-truncate d-inline-block" style="max-width: 300px; cursor: pointer; color: #007bff;"
+              data-toggle="modal" data-target="#descModal{{ req.id }}">
+              {{ req.description[:10] }}...
+            </span>
+
+            
+            <div class="modal fade" id="descModal{{ req.id }}" tabindex="-1" role="dialog"
+              aria-labelledby="descLabel{{ req.id }}" aria-hidden="true">
+              <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content">
+                  <div class="modal-header">
+                    <h5 class="modal-title" id="descLabel{{ req.id }}">Full Description</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                      <span aria-hidden="true">&times;</span>
+                    </button>
+                  </div>
+                  <div class="modal-body">
+                    {{ req.description }}
+                  </div>
+                </div>
+              </div>
+            </div>
+            {% else %}
+            {{ req.description }}
+            {% endif %}
+          </td>
+
+          <td>
+            {% if req.status == 'pending' %}
+            <span class="badge badge-warning">Pending</span>
+            {% elif req.status == 'confirmed' %}
+            <span class="badge badge-success">Confirmed</span>
+            {% elif req.status == 'rejected' %}
+            <span class="badge badge-danger">Rejected</span>
+            {% elif req.status == 'cancel' %}
+            <span class="badge badge-secondary">Canceled</span>
+            {% elif req.status == 'arrived' %}
+            <span class="badge badge-info">Arrived</span>
+            {% elif req.status == 'completed' %}
+            <span class="badge badge-primary">Completed</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if req.status in ['confirmed', 'arrived', 'completed'] and req.user_pin %}
+            <span class="badge badge-info">{{ req.user_pin }}</span>
+            {% else %}
+            <em>N/A</em>
+            {% endif %}
+          </td>
+          <td>
+            {% if req.created_at %}
+            {{ req.created_at.strftime("%Y-%m-%d %H:%M") }}
+            {% else %}
+            <em>N/A</em>
+            {% endif %}
+          </td>
+          <td>₹{{ req.service_expert.hourly_charge or 'N/A' }}</td>
+          <td><a href="https://www.google.com/maps/search/?q={{ req.service_expert.address_service_experts | urlencode }}" target="_blank"
+              class="text-decoration-none">
+              {{ req.service_expert.address_service_experts }}
+            </a></td>
+          <td>
+            {% if req.status in ['confirmed', 'arrived', 'completed'] %}
+            <a href="tel:{{ req.service_expert.phone_service_experts }}" class="text-decoration-none">{{ req.service_expert.phone_service_experts or 'N/A'
+              }}</a>
+            {% else %}
+            <em>Hidden</em>
+            {% endif %}
+          </td>
+          <td class="text-center">
+            {% if req.status in ['pending', 'confirmed'] %}
+            <form action="{{ url_for('cancel_request', request_id=req.id) }}" method="post" class="d-inline">
+              <button type="submit" class="btn btn-warning btn-sm">Cancel</button>
+            </form>
+            {% elif req.status == 'completed' %}
+            
+            <form action="{{ url_for('rate_user', user_id=req.service_expert.id) }}" method="post" class="mt-2">
+              <div class="star-rating">
+                {% for star in range(5,0,-1) %}
+                <input type="radio" name="rating" id="star{{ star }}-{{ req.id }}" value="{{ star }}">
+                <label for="star{{ star }}-{{ req.id }}"><i class="fas fa-star"></i></label>
+                {% endfor %}
+              </div>
+              <button type="submit" class="btn btn-success btn-sm mt-1">Submit Rating</button>
+            </form>
+            {% else %}
+            <em>N/A</em>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+
+<style>
+  .text-truncate {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  
+  .badge-warning {
+    background-color: #ffc107 !important;
+    color: #856404 !important;
+    
+  }
+
+  .badge-success {
+    background-color: #28a745 !important;
+    color: #155724 !important;
+    
+  }
+
+  .badge-danger {
+    background-color: #dc3545 !important;
+    color: #721c24 !important;
+    
+  }
+
+  .badge-secondary {
+    background-color: #6c757d !important;
+    color: #343a40 !important;
+    
+  }
+
+  .badge-info {
+    background-color: #17a2b8 !important;
+    color: #0c5460 !important;
+    
+  }
+
+  .badge-primary {
+    background-color: #007bff !important;
+    color: #004085 !important;
+    
+  }
+
+  .star-rating {
+    direction: rtl;
+    font-size: 1.3rem;
+    display: flex;
+    gap: 0.2rem;
+    align-items: center;
+    flex-wrap: nowrap;
+  }
+
+  .star-rating input[type="radio"] {
+    display: none;
+  }
+
+  .star-rating label {
+    color: #ddd;
+    cursor: pointer;
+    margin: 0;
+  }
+
+  .star-rating label:hover,
+  .star-rating label:hover~label,
+  .star-rating input[type="radio"]:checked~label {
+    color: #ffc107;
+  }
+</style>
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+{% endblock %}
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.3.2/socket.io.min.js"></script>
+<script>
+
+  const socket = io();
+  socket.on('request_accepted', function (data) {
+    const row = document.querySelector(`#request-${data.service_expert_id}`);
+    if (row) {
+      const statusTd = row.querySelector('td:nth-child(5)');
+      statusTd.innerHTML = '<span class="badge badge-success">Confirmed</span>';
+    }
+    alert(data.message);
+  });
+  socket.on('remove_service_experts_request', function (data) {
+    alert(data.message);
+    location.reload();
+  });
+  socket.on('service_expert_accept_confirm', function (data) {
+    alert(data.message);
+  });
+
+
+  document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll('button').forEach(button => {
+      button.addEventListener('click', function () {
+        if (!this.disabled) {
+          this.disabled = true;
+          const spinner = document.createElement('span');
+          spinner.className = "spinner-border spinner-border-sm mr-2";
+          spinner.setAttribute("role", "status");
+          spinner.setAttribute("aria-hidden", "true");
+          this.prepend(spinner);
+        }
+      });
+    });
+  });
+
+</script>

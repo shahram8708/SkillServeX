@@ -19,9 +19,9 @@
                     user.user_type=='normal_user' %}checked{% endif %} onclick="toggleFields()">
                 <label for="normal_user">Normal User</label>
 
-                <input type="radio" id="labour" name="user_type" value="labour" required {% if user.user_type=='labour'
-                    %}checked{% endif %} onclick="toggleFields()">
-                <label for="labour">Labour</label>
+                <input type="radio" id="service_experts" name="user_type" value="service_experts" required {% if
+                    user.user_type=='service_experts' %}checked{% endif %} onclick="toggleFields()">
+                <label for="service_experts">Service Expert</label>
             </div>
         </div>
 
@@ -43,18 +43,19 @@
             </div>
         </div>
 
-        <div id="labour_fields" style="display: none;">
+        <div id="service_experts_fields" style="display: none;">
             <div class="mb-3">
-                <label for="address_labour" class="form-label">Work Address</label>
-                <input type="text" class="form-control" id="address_labour" name="address_labour"
-                    value="{{ user.address_labour or '' }}" placeholder="Enter your address">
-                <button type="button" class="btn btn-primary mt-2" onclick="fetchLocation('address_labour')">Use My
+                <label for="address_service_experts" class="form-label">Work Address</label>
+                <input type="text" class="form-control" id="address_service_experts" name="address_service_experts"
+                    value="{{ user.address_service_experts or '' }}" placeholder="Enter your address">
+                <button type="button" class="btn btn-primary mt-2"
+                    onclick="fetchLocation('address_service_experts')">Use My
                     Location</button>
             </div>
             <div class="mb-3">
-                <label for="phone_labour" class="form-label">Phone Number</label>
-                <input type="text" class="form-control" id="phone_labour" name="phone_labour"
-                    value="{{ user.phone_labour or '' }}" placeholder="Enter your phone number" required>
+                <label for="phone_service_experts" class="form-label">Phone Number</label>
+                <input type="text" class="form-control" id="phone_service_experts" name="phone_service_experts"
+                    value="{{ user.phone_service_experts or '' }}" placeholder="Enter your phone number" required>
                 <small class="form-text text-muted text-center mt-2">
                     Please enter your phone number in the format: <strong>+911234567890</strong>.
                 </small>
@@ -145,10 +146,13 @@
             </div>
 
             <div class="mb-3">
-                <label for="hourly_charge" class="form-label">Per Hour Charge (in Rupees)</label>
+                <label for="hourly_charge" class="form-label">Fixed Visit Charge (in Rupees)</label>
                 <input type="number" class="form-control" id="hourly_charge" name="hourly_charge"
-                    value="{{ user.hourly_charge or '' }}" placeholder="Enter your hourly charge" required>
-                <small class="form-text text-muted">Enter the amount you charge per hour.</small>
+                    value="{{ user.hourly_charge or '' }}" placeholder="Enter your fixed visit charge" required>
+                <small class="text-muted">
+                    Enter your fixed visit fee here. After visiting the customer's location, you can charge extra based
+                    on the actual work required.
+                </small>
             </div>
 
             <div class="mb-3">
@@ -308,13 +312,13 @@
     }
     function toggleFields() {
         const normalUserFields = document.getElementById('normal_user_fields');
-        const labourFields = document.getElementById('labour_fields');
+        const service_expertsFields = document.getElementById('service_experts_fields');
         const availabilityContainer = document.getElementById('availability_container');
 
         if (document.getElementById('normal_user').checked) {
 
             normalUserFields.style.display = 'block';
-            labourFields.style.display = 'none';
+            service_expertsFields.style.display = 'none';
             availabilityContainer.style.display = 'none';
 
 
@@ -322,8 +326,8 @@
             document.getElementById('phone').required = true;
 
 
-            document.getElementById('address_labour').required = false;
-            document.getElementById('phone_labour').required = false;
+            document.getElementById('address_service_experts').required = false;
+            document.getElementById('phone_service_experts').required = false;
             document.getElementById('work_experience').required = false;
             document.getElementById('hourly_charge').required = false;
             document.getElementById('skills').required = false;
@@ -334,15 +338,15 @@
                 field.required = false;
             });
 
-        } else if (document.getElementById('labour').checked) {
+        } else if (document.getElementById('service_experts').checked) {
 
-            labourFields.style.display = 'block';
+            service_expertsFields.style.display = 'block';
             normalUserFields.style.display = 'none';
             availabilityContainer.style.display = 'block';
 
 
-            document.getElementById('address_labour').required = true;
-            document.getElementById('phone_labour').required = true;
+            document.getElementById('address_service_experts').required = true;
+            document.getElementById('phone_service_experts').required = true;
             document.getElementById('work_experience').required = true;
             document.getElementById('hourly_charge').required = false;
             document.getElementById('skills').required = true;

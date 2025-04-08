@@ -1,3 +1,3 @@
-postgresql://soch_factory_user:GghilLXfgIbI65767J3qbJSeVp8hLKcn@dpg-cu2hph3v2p9s738u4hqg-a.singapore-postgres.render.com/soch_factory
+postgresql://skillservex_user:N0jCoiJ2hp2CntDXU1JyY6sgwCP5RwEf@dpg-cvq8ko3ipnbc73cmmlk0-a.singapore-postgres.render.com/skillservex
 
 sqlite:///db.sqlite3
