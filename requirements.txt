@@ -14,3 +14,4 @@ opencage
 geopy
 twilio
 gunicorn
+flask_socketio
