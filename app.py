@@ -21,7 +21,7 @@ from flask_socketio import join_room
 
 app = Flask(__name__)
 
-app.config['SQLALCHEMY_DATABASE_URI'] = 'postgresql://skillservex_user:N0jCoiJ2hp2CntDXU1JyY6sgwCP5RwEf@dpg-cvq8ko3ipnbc73cmmlk0-a.singapore-postgres.render.com/skillservex'
+app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///db.sqlite3'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db = SQLAlchemy(app)
 
