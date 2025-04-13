@@ -15,3 +15,4 @@ geopy
 twilio
 gunicorn
 flask_socketio
+eventlet
