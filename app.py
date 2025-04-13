@@ -24,6 +24,11 @@ app = Flask(__name__)
 app.config['SQLALCHEMY_DATABASE_URI'] = 'postgresql://skillservex_i4mv_user:5zDKg7Ib1qM1bGJCwYnjqbHx5WJBHIym@dpg-cvrk2sali9vc739h3mbg-a.singapore-postgres.render.com/skillservex_i4mv'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db = SQLAlchemy(app)
+
+app.config['SESSION_TYPE'] = 'sqlalchemy'
+app.config['SESSION_SQLALCHEMY'] = db
+app.config['SESSION_PERMANENT'] = True 
+app.config['PERMANENT_SESSION_LIFETIME'] = timedelta(days=365) 
 socketio = SocketIO(app)
 Session(app)
 app.config['SECRET_KEY'] = secrets.token_hex(16) 
@@ -37,7 +42,8 @@ app.config['MAIL_USERNAME'] = 'multimosaic.help@gmail.com'
 app.config['MAIL_PASSWORD'] = 'fzrj elkl cvkw aggr'
 app.config['MAIL_USE_TLS'] = True
 app.config['MAIL_USE_SSL'] = False
-app.config['MAIL_DEFAULT_SENDER'] = 'multimosaic.help@gmail.com'
+app.config['MAIL_DEFAULT_SENDER'] = 'multimosaic.help@gmail.com'  
+
 mail = Mail(app)
 
 @app.route('/our_team')
