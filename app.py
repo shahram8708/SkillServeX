@@ -3207,5 +3207,11 @@ def serve_robots_txt():
 def serve_sitemap_xml():
     return send_from_directory('static', 'sitemap.xml', mimetype='application/xml')
 
+@app.teardown_request
+def shutdown_session(exception=None):
+    if exception:
+        db.session.rollback()
+    db.session.remove()
+
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000, debug=True)
