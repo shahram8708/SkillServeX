@@ -20,6 +20,8 @@ from flask_socketio import SocketIO
 from flask_socketio import join_room
 
 app = Flask(__name__)
+from flask_compress import Compress
+Compress(app)
 
 app.config['SQLALCHEMY_DATABASE_URI'] = 'postgresql://skillservex_i4mv_user:5zDKg7Ib1qM1bGJCwYnjqbHx5WJBHIym@dpg-cvrk2sali9vc739h3mbg-a.singapore-postgres.render.com/skillservex_i4mv'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
@@ -29,11 +31,8 @@ app.config['SESSION_TYPE'] = 'sqlalchemy'
 app.config['SESSION_SQLALCHEMY'] = db
 app.config['SESSION_PERMANENT'] = True 
 app.config['PERMANENT_SESSION_LIFETIME'] = timedelta(days=365) 
-import eventlet
-from threading import Thread
-eventlet.monkey_patch()  # Add this line
-
 socketio = SocketIO(app, async_mode='eventlet')
+
 Session(app)
 app.config['SECRET_KEY'] = secrets.token_hex(16) 
 bcrypt = Bcrypt(app)
@@ -47,6 +46,8 @@ app.config['MAIL_PASSWORD'] = 'fzrj elkl cvkw aggr'
 app.config['MAIL_USE_TLS'] = True
 app.config['MAIL_USE_SSL'] = False
 app.config['MAIL_DEFAULT_SENDER'] = 'multimosaic.help@gmail.com'  
+from flask_migrate import Migrate
+migrate = Migrate(app, db)
 
 mail = Mail(app)
 
@@ -3210,4 +3211,6 @@ def serve_sitemap_xml():
     return send_from_directory('static', 'sitemap.xml', mimetype='application/xml')
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    import eventlet
+    import eventlet.wsgi
+    socketio.run(app, host='0.0.0.0', port=5000, debug=True)

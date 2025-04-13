@@ -16,3 +16,4 @@ twilio
 gunicorn
 flask_socketio
 eventlet
+flask-compress
