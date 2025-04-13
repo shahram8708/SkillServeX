@@ -29,7 +29,11 @@ app.config['SESSION_TYPE'] = 'sqlalchemy'
 app.config['SESSION_SQLALCHEMY'] = db
 app.config['SESSION_PERMANENT'] = True 
 app.config['PERMANENT_SESSION_LIFETIME'] = timedelta(days=365) 
-socketio = SocketIO(app)
+import eventlet
+from threading import Thread
+eventlet.monkey_patch()  # Add this line
+
+socketio = SocketIO(app, async_mode='eventlet')
 Session(app)
 app.config['SECRET_KEY'] = secrets.token_hex(16) 
 bcrypt = Bcrypt(app)
