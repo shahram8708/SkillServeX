@@ -16,8 +16,8 @@ from flask_session import Session
 from datetime import timedelta
 import google.generativeai as genai
 import json
-from flask_socketio import SocketIO
-from flask_socketio import join_room
+# from flask_socketio import SocketIO
+# from flask_socketio import join_room
 
 app = Flask(__name__)
 
@@ -29,7 +29,7 @@ app.config['SESSION_TYPE'] = 'sqlalchemy'
 app.config['SESSION_SQLALCHEMY'] = db
 app.config['SESSION_PERMANENT'] = True 
 app.config['PERMANENT_SESSION_LIFETIME'] = timedelta(days=365) 
-socketio = SocketIO(app)
+# socketio = SocketIO(app)
 Session(app)
 app.config['SECRET_KEY'] = secrets.token_hex(16) 
 bcrypt = Bcrypt(app)
@@ -2066,14 +2066,14 @@ def request_service_experts():
                 continue
 
         room = f'service_expert_{service_expert.id}'
-        socketio.emit('new_service_experts_request', {
-            'user_id': user.id,
-            'skill': selected_skill,
-            'username': user.username,
-            'address': user.address,
-            'description': issue_description,
-            'message': f"New {selected_skill} job request from {user.username} at {user.address}. Issue: {data.get('description', 'No details provided')}. Please respond if interested."
-        }, room=room)
+        # socketio.emit('new_service_experts_request', {
+        #     'user_id': user.id,
+        #     'skill': selected_skill,
+        #     'username': user.username,
+        #     'address': user.address,
+        #     'description': issue_description,
+        #     'message': f"New {selected_skill} job request from {user.username} at {user.address}. Issue: {data.get('description', 'No details provided')}. Please respond if interested."
+        # }, room=room)
         print(f"Emitted new_service_experts_request to {room}")
 
     try:
@@ -2085,132 +2085,132 @@ def request_service_experts():
 
     return jsonify({'message': 'Request sent to available Service Expert', 'available_count': len(available_service_experts)})
 
-@socketio.on('join')
-def on_join(data):
-    user_type = data.get('user_type')
-    user_id = data.get('user_id')
+# @socketio.on('join')
+# def on_join(data):
+#     user_type = data.get('user_type')
+#     user_id = data.get('user_id')
 
-    if user_type == 'service_experts':
-        room = f'service_expert_{user_id}'
-        join_room(room)
-        join_room('all_service_experts')
-        print(f"Service Expert {user_id} joined room {room}")
-    elif user_type == 'user':
-        room = f'user_{user_id}'
-        join_room(room)
-        print(f"User {user_id} joined room {room}")
+#     if user_type == 'service_experts':
+#         room = f'service_expert_{user_id}'
+#         join_room(room)
+#         join_room('all_service_experts')
+#         print(f"Service Expert {user_id} joined room {room}")
+#     elif user_type == 'user':
+#         room = f'user_{user_id}'
+#         join_room(room)
+#         print(f"User {user_id} joined room {room}")
 
-@socketio.on('accept_request')
-def handle_accept_request(data):
-    service_expert_id = data.get('service_expert_id')
-    user_id = data.get('user_id')
-    skill = data.get('skill')
+# @socketio.on('accept_request')
+# def handle_accept_request(data):
+#     service_expert_id = data.get('service_expert_id')
+#     user_id = data.get('user_id')
+#     skill = data.get('skill')
 
-    print(f"Received accept_request from service_expert_id={service_expert_id} for user_id={user_id} and skill={skill}")
+#     print(f"Received accept_request from service_expert_id={service_expert_id} for user_id={user_id} and skill={skill}")
 
-    accepted_service_expert = User.query.get(service_expert_id)
-    user = User.query.get(user_id)
+#     accepted_service_expert = User.query.get(service_expert_id)
+#     user = User.query.get(user_id)
 
-    if not accepted_service_expert:
-        print(f"❌ Service Expert with ID {service_expert_id} not found.")
-        return
-    if not user:
-        print(f"❌ User with ID {user_id} not found.")
-        return
-    request_obj = ServiceExpertRequest.query.filter_by(user_id=user_id, service_expert_id=service_expert_id, status='pending').first()
-    other_pending_requests = ServiceExpertRequest.query.filter(
-        ServiceExpertRequest.user_id == user_id,
-        ServiceExpertRequest.skill == skill,
-        ServiceExpertRequest.status == 'pending',
-        ServiceExpertRequest.service_expert_id != service_expert_id
-    ).all()
+#     if not accepted_service_expert:
+#         print(f"❌ Service Expert with ID {service_expert_id} not found.")
+#         return
+#     if not user:
+#         print(f"❌ User with ID {user_id} not found.")
+#         return
+#     request_obj = ServiceExpertRequest.query.filter_by(user_id=user_id, service_expert_id=service_expert_id, status='pending').first()
+#     other_pending_requests = ServiceExpertRequest.query.filter(
+#         ServiceExpertRequest.user_id == user_id,
+#         ServiceExpertRequest.skill == skill,
+#         ServiceExpertRequest.status == 'pending',
+#         ServiceExpertRequest.service_expert_id != service_expert_id
+#     ).all()
 
-    for other_req in other_pending_requests:
-        db.session.delete(other_req)
+#     for other_req in other_pending_requests:
+#         db.session.delete(other_req)
 
-    if not request_obj:
-        print("❌ No pending request found for this user-service_expert combo.")
-        return
-    confirmation_pin = random.randint(1000, 9999)
-    request_obj.user_pin = confirmation_pin
-    request_obj.status = 'confirmed'
+#     if not request_obj:
+#         print("❌ No pending request found for this user-service_expert combo.")
+#         return
+#     confirmation_pin = random.randint(1000, 9999)
+#     request_obj.user_pin = confirmation_pin
+#     request_obj.status = 'confirmed'
 
-    db.session.commit()
+#     db.session.commit()
 
-    print(f"✅ Request confirmed. PIN: {confirmation_pin}")
-    msg = Message(
-        subject=f"{skill} Request Accepted",
-        recipients=[user.email],
-        body=f"""Hello {user.username},
+#     print(f"✅ Request confirmed. PIN: {confirmation_pin}")
+#     msg = Message(
+#         subject=f"{skill} Request Accepted",
+#         recipients=[user.email],
+#         body=f"""Hello {user.username},
 
-Your {skill} request has been accepted by {accepted_service_expert.username}.
+# Your {skill} request has been accepted by {accepted_service_expert.username}.
 
-Service Expert Details:
-Name: {accepted_service_expert.username}
-Address: {accepted_service_expert.address_service_experts}
-Fixed Visit Charge: ₹{accepted_service_expert.hourly_charge}
+# Service Expert Details:
+# Name: {accepted_service_expert.username}
+# Address: {accepted_service_expert.address_service_experts}
+# Fixed Visit Charge: ₹{accepted_service_expert.hourly_charge}
 
-A fixed visit charge will be collected. Additional charges may apply after checking the actual work at your home.
+# A fixed visit charge will be collected. Additional charges may apply after checking the actual work at your home.
 
-Your 4-digit confirmation PIN is: {confirmation_pin}
+# Your 4-digit confirmation PIN is: {confirmation_pin}
 
-Please keep this PIN safe for verification purposes.
+# Please keep this PIN safe for verification purposes.
 
-Thanks,
-Team Support"""
-    )
-    try:
-        mail.send(msg)
-        print("📧 Email sent to user.")
-    except Exception as e:
-        print("❌ Failed to send email:", e)
+# Thanks,
+# Team Support"""
+#     )
+#     try:
+#         mail.send(msg)
+#         print("📧 Email sent to user.")
+#     except Exception as e:
+#         print("❌ Failed to send email:", e)
     
-    whatsapp_msg_to_user = f"""
-Hello {user.username},
+#     whatsapp_msg_to_user = f"""
+# Hello {user.username},
 
-Your {skill} request has been accepted by {accepted_service_expert.username}.
+# Your {skill} request has been accepted by {accepted_service_expert.username}.
 
-Service Expert Details:
-Name: {accepted_service_expert.username}
-Location: {accepted_service_expert.address_service_experts}
-Phone: {accepted_service_expert.phone_service_experts}
-Fixed Visit Charge: ₹{accepted_service_expert.hourly_charge}
+# Service Expert Details:
+# Name: {accepted_service_expert.username}
+# Location: {accepted_service_expert.address_service_experts}
+# Phone: {accepted_service_expert.phone_service_experts}
+# Fixed Visit Charge: ₹{accepted_service_expert.hourly_charge}
 
-A fixed visit charge will be collected. Additional charges may apply after checking the actual work at your home.
+# A fixed visit charge will be collected. Additional charges may apply after checking the actual work at your home.
 
-Your Confirmation PIN: {confirmation_pin}
+# Your Confirmation PIN: {confirmation_pin}
 
-Best Regards,
-The SkillServeX Team
-    """
+# Best Regards,
+# The SkillServeX Team
+#     """
 
-    send_whatsapp_notification(user.phone, whatsapp_msg_to_user)
-    socketio.emit('request_accepted', {
-        'service_expert_id': service_expert_id,
-        'message': f"{accepted_service_expert.username} has accepted your {skill} request.",
-        'redirect_url': url_for('my_requests'),
-        'service_expert_profile': {
-            'id': accepted_service_expert.id,
-            'username': accepted_service_expert.username,
-            'address': accepted_service_expert.address_service_experts,
-            'hourly_charge': accepted_service_expert.hourly_charge,
-            'confirmation_pin': confirmation_pin
-        }
-    }, room=f'user_{user_id}')
+#     send_whatsapp_notification(user.phone, whatsapp_msg_to_user)
+#     socketio.emit('request_accepted', {
+#         'service_expert_id': service_expert_id,
+#         'message': f"{accepted_service_expert.username} has accepted your {skill} request.",
+#         'redirect_url': url_for('my_requests'),
+#         'service_expert_profile': {
+#             'id': accepted_service_expert.id,
+#             'username': accepted_service_expert.username,
+#             'address': accepted_service_expert.address_service_experts,
+#             'hourly_charge': accepted_service_expert.hourly_charge,
+#             'confirmation_pin': confirmation_pin
+#         }
+#     }, room=f'user_{user_id}')
 
-    redirect_url = url_for('service_expert_requests')
-    print("🔁 Redirect URL for service_expert:", redirect_url)
+#     redirect_url = url_for('service_expert_requests')
+#     print("🔁 Redirect URL for service_expert:", redirect_url)
 
-    socketio.emit('service_expert_accept_confirm', {
-        'message': f"You have accepted the {skill} request.",
-        'redirect_url': redirect_url
-    }, room=f'service_expert_{service_expert_id}')
+#     socketio.emit('service_expert_accept_confirm', {
+#         'message': f"You have accepted the {skill} request.",
+#         'redirect_url': redirect_url
+#     }, room=f'service_expert_{service_expert_id}')
 
-    socketio.emit('remove_service_experts_request', {
-        'message': f"The {skill} request has been accepted by another Service Expert.",
-        'user_id': user_id,
-        'skill': skill
-    }, room='all_service_experts')
+#     socketio.emit('remove_service_experts_request', {
+#         'message': f"The {skill} request has been accepted by another Service Expert.",
+#         'user_id': user_id,
+#         'skill': skill
+#     }, room='all_service_experts')
 
 @app.route('/cancel_service_experts_request', methods=['POST'])
 @login_required
@@ -2240,10 +2240,10 @@ def cancel_service_experts_request():
         db.session.delete(other_req)
 
     db.session.commit()
-    socketio.emit('remove_service_experts_request', {
-        'user_id': user_id,
-        'skill': skill
-    }, room='all_service_experts')
+    # socketio.emit('remove_service_experts_request', {
+    #     'user_id': user_id,
+    #     'skill': skill
+    # }, room='all_service_experts')
 
     return jsonify({'message': 'Service Expert request cancelled successfully.'}), 200
 class Rating(db.Model):
