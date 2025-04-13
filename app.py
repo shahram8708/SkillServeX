@@ -28,6 +28,8 @@ db = SQLAlchemy(app)
 app.config['SESSION_TYPE'] = 'sqlalchemy'
 app.config['SESSION_SQLALCHEMY'] = db
 app.config['SESSION_PERMANENT'] = True 
+app.config['SQLALCHEMY_POOL_PRE_PING'] = True
+app.config['SQLALCHEMY_POOL_RECYCLE'] = 280
 app.config['PERMANENT_SESSION_LIFETIME'] = timedelta(days=365) 
 socketio = SocketIO(app)
 Session(app)
@@ -221,18 +223,10 @@ def user_profile(user_id):
                 is_read=False
             )
             db.session.add(notification)
-            try:
-                db.session.commit()
-            except Exception as e:
-                db.session.rollback()
-                flash(f'An error occurred: {str(e)}', 'danger')
+            db.session.commit()
         else:
             existing_view.viewed_at = datetime.utcnow()
-            try:
-                db.session.commit()
-            except Exception as e:
-                db.session.rollback()
-                flash(f'An error occurred: {str(e)}', 'danger')
+            db.session.commit()
 
     notifications = Notification.query.filter_by(user_id=current_user.id).order_by(Notification.id.desc()).limit(10).all()
     ratings = Rating.query.filter_by(rated_user_id=user_id).all()
@@ -312,11 +306,7 @@ def process_payment():
         expiry_date=expiry_date
     )
     db.session.add(subscription)
-    try:
-        db.session.commit()
-    except Exception as e:
-        db.session.rollback()
-        flash(f'An error occurred: {str(e)}', 'danger')
+    db.session.commit()
 
     admin_email = 'multimosaic.help@gmail.com' 
     msg = Message('New Subscription Alert',
@@ -342,11 +332,7 @@ The SkillServeX Team 🤝
     current_user.subscription_status = "Pending Confirmation"
     current_user.subscription_type = subscription_type
     current_user.subscription_expiry = expiry_date if expiry_date else None
-    try:
-        db.session.commit()
-    except Exception as e:
-        db.session.rollback()
-        flash(f'An error occurred: {str(e)}', 'danger')
+    db.session.commit()
 
     return redirect(url_for('subscription_status'))
 
@@ -393,19 +379,11 @@ def subscribe():
             expiry_date=expiry_date
         )
         db.session.add(subscription)
-        try:
-            db.session.commit()
-        except Exception as e:
-            db.session.rollback()
-            flash(f'An error occurred: {str(e)}', 'danger')
+        db.session.commit()
 
         current_user.subscription_status = "Pending Confirmation"
         current_user.subscription_type = subscription_type
-        try:
-            db.session.commit()
-        except Exception as e:
-            db.session.rollback()
-            flash(f'An error occurred: {str(e)}', 'danger')
+        db.session.commit()
 
         return redirect(url_for('subscription_status'))  
     notifications = Notification.query.filter_by(user_id=current_user.id).order_by(Notification.id.desc()).limit(10).all()
@@ -438,11 +416,7 @@ def approve_subscription(subscription_id):
     subscription.status = 'Approved'
     user.subscription_status = 'Active'
     user.subscription_expiry = subscription.expiry_date
-    try:
-        db.session.commit()
-    except Exception as e:
-        db.session.rollback()
-        flash(f'An error occurred: {str(e)}', 'danger')
+    db.session.commit()
 
     msg = Message('Your Subscription is Approved',
                   recipients=[user.email])
@@ -561,11 +535,7 @@ def promote_to_admin(group_id, user_id):
     
     if membership and not membership.is_admin:
         membership.is_admin = True
-        try:
-            db.session.commit()
-        except Exception as e:
-            db.session.rollback()
-            flash(f'An error occurred: {str(e)}', 'danger')
+        db.session.commit()
 
         admin_notification = Notification(
             user_id=membership.user.id,
@@ -587,11 +557,7 @@ def promote_to_admin(group_id, user_id):
         )
         mail.send(msg)
 
-        try:
-            db.session.commit()
-        except Exception as e:
-            db.session.rollback()
-            flash(f'An error occurred: {str(e)}', 'danger')
+        db.session.commit()
 
         flash(f'{membership.user.username} has been promoted to admin.', 'success')
     else:
@@ -612,11 +578,7 @@ def demote_from_admin(group_id, user_id):
     
     if membership and membership.is_admin:
         membership.is_admin = False
-        try:
-            db.session.commit()
-        except Exception as e:
-            db.session.rollback()
-            flash(f'An error occurred: {str(e)}', 'danger')
+        db.session.commit()
 
         admin_notification = Notification(
             user_id=membership.user.id,
@@ -638,11 +600,7 @@ def demote_from_admin(group_id, user_id):
         )
         mail.send(msg)
 
-        try:
-            db.session.commit()
-        except Exception as e:
-            db.session.rollback()
-            flash(f'An error occurred: {str(e)}', 'danger')
+        db.session.commit()
 
         flash(f'{membership.user.username} has been demoted from admin.', 'success')
     else:
@@ -660,11 +618,7 @@ def create_group():
         
         new_group = Group(name=name, description=description, is_public=is_public, created_by=current_user.id)
         db.session.add(new_group)
-        try:
-            db.session.commit()
-        except Exception as e:
-            db.session.rollback()
-            flash(f'An error occurred: {str(e)}', 'danger')
+        db.session.commit()
         flash('Group created successfully', 'success')
         return redirect(url_for('group_list'))
     notifications = Notification.query.filter_by(user_id=current_user.id).order_by(Notification.id.desc()).limit(10).all()
@@ -717,11 +671,7 @@ def delete_chats(group_id):
         
         deleted_count += 1
 
-    try:
-        db.session.commit()
-    except Exception as e:
-        db.session.rollback()
-        flash(f'An error occurred: {str(e)}', 'danger')
+    db.session.commit()
 
     if deleted_count > 0:
         flash(f"{deleted_count} chat message(s) have been deleted on this device.", "success")
@@ -744,11 +694,7 @@ def delete_group(group_id):
     GroupMessage.query.filter_by(group_id=group_id).delete()
 
     db.session.delete(group)
-    try:
-        db.session.commit()
-    except Exception as e:
-        db.session.rollback()
-        flash(f'An error occurred: {str(e)}', 'danger')
+    db.session.commit()
     
     flash("Group and all its messages and members have been deleted.", "success")
     return redirect(url_for('group_list'))
@@ -765,11 +711,7 @@ def edit_group(group_id):
         group.name = request.form.get('name')
         group.description = request.form.get('description')
         group.is_public = request.form.get('is_public') == 'on'
-        try:
-            db.session.commit()
-        except Exception as e:
-            db.session.rollback()
-            flash(f'An error occurred: {str(e)}', 'danger')
+        db.session.commit()
         flash("Group details updated successfully.", "success")
         return redirect(url_for('group_list'))
     notifications = Notification.query.filter_by(user_id=current_user.id).order_by(Notification.id.desc()).limit(10).all()
@@ -787,11 +729,7 @@ def join_group(group_id):
 
         membership = GroupMembership(user_id=current_user.id, group_id=group.id, is_approved=group.is_public)
         db.session.add(membership)
-        try:
-            db.session.commit()
-        except Exception as e:
-            db.session.rollback()
-            flash(f'An error occurred: {str(e)}', 'danger')
+        db.session.commit()
 
         group_list_url = url_for('group_list', _external=True)
 
@@ -805,11 +743,7 @@ def join_group(group_id):
                 is_read=False
             )
             db.session.add(admin_notification)
-            try:
-                db.session.commit()
-            except Exception as e:
-                db.session.rollback()
-                flash(f'An error occurred: {str(e)}', 'danger')
+            db.session.commit()
 
             admin_email = User.query.get(group.created_by).email
             msg = Message(
@@ -833,11 +767,7 @@ def join_group(group_id):
                 is_read=False
             )
             db.session.add(admin_notification)
-            try:
-                db.session.commit()
-            except Exception as e:
-                db.session.rollback()
-                flash(f'An error occurred: {str(e)}', 'danger')
+            db.session.commit()
 
             admin_email = User.query.get(group.created_by).email
             msg = Message(
@@ -864,11 +794,7 @@ def leave_group(group_id):
     
     if membership:
         db.session.delete(membership)
-        try:
-            db.session.commit()
-        except Exception as e:
-            db.session.rollback()
-            flash(f'An error occurred: {str(e)}', 'danger')
+        db.session.commit()
         flash('Left group successfully', 'info')
     else:
         flash('Not a member of the group.', 'warning')
@@ -885,11 +811,7 @@ def approve_member(membership_id):
         flash('Only the group admin can approve members', 'danger')
     else:
         membership.is_approved = True
-        try:
-            db.session.commit()
-        except Exception as e:
-            db.session.rollback()
-            flash(f'An error occurred: {str(e)}', 'danger')
+        db.session.commit()
 
         user_notification = Notification(
             user_id=membership.user_id,
@@ -899,11 +821,7 @@ def approve_member(membership_id):
             is_read=False
         )
         db.session.add(user_notification)
-        try:
-            db.session.commit()
-        except Exception as e:
-            db.session.rollback()
-            flash(f'An error occurred: {str(e)}', 'danger')
+        db.session.commit()
 
         user = User.query.get(membership.user_id)
 
@@ -935,11 +853,7 @@ def reject_member(membership_id):
         return redirect(url_for('group_chat', group_id=group.id))
     else:
         db.session.delete(membership)
-        try:
-            db.session.commit()
-        except Exception as e:
-            db.session.rollback()
-            flash(f'An error occurred: {str(e)}', 'danger')
+        db.session.commit()
 
         user_notification = Notification(
             user_id=membership.user_id,
@@ -949,11 +863,7 @@ def reject_member(membership_id):
             is_read=False
         )
         db.session.add(user_notification)
-        try:
-            db.session.commit()
-        except Exception as e:
-            db.session.rollback()
-            flash(f'An error occurred: {str(e)}', 'danger')
+        db.session.commit()
 
         user = User.query.get(membership.user_id)
 
@@ -989,11 +899,7 @@ def remove_member(group_id, user_id):
     
     if membership:
         db.session.delete(membership)
-        try:
-            db.session.commit()
-        except Exception as e:
-            db.session.rollback()
-            flash(f'An error occurred: {str(e)}', 'danger')
+        db.session.commit()
         flash(f'User {membership.user.username} has been removed from the group.', 'success')
     else:
         flash('User not found in this group.', 'danger')
@@ -1039,11 +945,7 @@ def send(group_id):
 
     new_group_message = GroupMessage(user_id=current_user.id, group_id=group_id, content=content)
     db.session.add(new_group_message)
-    try:
-        db.session.commit()
-    except Exception as e:
-        db.session.rollback()
-        flash(f'An error occurred: {str(e)}', 'danger')
+    db.session.commit()
 
     group_members = GroupMembership.query.filter_by(group_id=group_id).all()
 
@@ -1074,11 +976,7 @@ def send(group_id):
         )
         db.session.add(admin_notification)
 
-    try:
-        db.session.commit()
-    except Exception as e:
-        db.session.rollback()
-        flash(f'An error occurred: {str(e)}', 'danger')
+    db.session.commit()
 
     return redirect(url_for('group_chat', group_id=group_id))
 
@@ -1236,11 +1134,7 @@ def edit_profile():
 
             # current_user.profile_verification = verification_response if verification_response else "Verification Failed"
 
-        try:
-            db.session.commit()
-        except Exception as e:
-            db.session.rollback()
-            flash(f'An error occurred: {str(e)}', 'danger')
+        db.session.commit()
         flash('Profile updated successfully!', 'success')
         return redirect(url_for('profile', user_id=current_user.id))
     
@@ -1353,11 +1247,7 @@ def request_service_expert(service_expert_id):
         description=description 
     )
     db.session.add(new_request)
-    try:
-        db.session.commit()
-    except Exception as e:
-        db.session.rollback()
-        flash(f'An error occurred: {str(e)}', 'danger')
+    db.session.commit()
     
     confirm_url = url_for('confirm_request', token=token, _external=True)
     reject_url = url_for('reject_request', token=token, _external=True)
@@ -1462,20 +1352,12 @@ def service_expert_arrived(request_id):
     entered_pin = request.form.get('pin')
     if str(entered_pin) == str(service_expert_request.user_pin):
         service_expert_request.status = 'arrived'
-        try:
-            db.session.commit()
-        except Exception as e:
-            db.session.rollback()
-            flash(f'An error occurred: {str(e)}', 'danger')
+        db.session.commit()
         
         user = User.query.get(service_expert_request.user_id)
         service_expert = User.query.get(service_expert_request.service_expert_id)
         service_expert.total_earnings = (service_expert.total_earnings or 0) + service_expert.hourly_charge
-        try:
-            db.session.commit()
-        except Exception as e:
-            db.session.rollback()
-            flash(f'An error occurred: {str(e)}', 'danger')
+        db.session.commit()
 
         user_msg = Message(
             'Service Expert Arrival Confirmed',
@@ -1545,11 +1427,7 @@ def complete_request(request_id):
         return redirect(url_for('service_expert_requests'))
     
     service_expert_request.status = 'completed'
-    try:
-        db.session.commit()
-    except Exception as e:
-        db.session.rollback()
-        flash(f'An error occurred: {str(e)}', 'danger')
+    db.session.commit()
 
     user = User.query.get(service_expert_request.user_id)
     service_expert = User.query.get(service_expert_request.service_expert_id)
@@ -1620,11 +1498,7 @@ def cancel_request(request_id):
     
     if service_expert_request.status in ['pending', 'confirmed']:
         service_expert_request.status = 'cancel'
-        try:
-            db.session.commit()
-        except Exception as e:
-            db.session.rollback()
-            flash(f'An error occurred: {str(e)}', 'danger')
+        db.session.commit()
 
         user = User.query.get(service_expert_request.user_id)
         service_expert = User.query.get(service_expert_request.service_expert_id)
@@ -1704,11 +1578,7 @@ def confirm_request(token):
     request.status = 'confirmed'
     request.confirmed_at = datetime.now()
     request.user_pin = random.randint(1000, 9999)
-    try:
-        db.session.commit()
-    except Exception as e:
-        db.session.rollback()
-        flash(f'An error occurred: {str(e)}', 'danger')
+    db.session.commit()
 
     
     user = User.query.get(request.user_id)
@@ -1717,12 +1587,9 @@ def confirm_request(token):
     
     points_increase = 5 + randint(0, 5)  
     service_expert.points += points_increase  
-    try:
-        db.session.commit()
-    except Exception as e:
-        db.session.rollback()
-        flash(f'An error occurred: {str(e)}', 'danger')
+    db.session.commit()
 
+    
     user_coords = geocode_with_retry(user.address)  
     if user_coords:
         user_map_url = f"https://www.google.com/maps?q={user_coords[0]},{user_coords[1]}"
@@ -1842,12 +1709,9 @@ def reject_request(token):
     
     request.status = 'rejected'
     request.confirmed_at = datetime.now()
-    try:
-        db.session.commit()
-    except Exception as e:
-        db.session.rollback()
-        flash(f'An error occurred: {str(e)}', 'danger')
+    db.session.commit()
 
+    
     user = User.query.get(request.user_id)
     service_expert = User.query.get(request.service_expert_id)
 
@@ -2275,11 +2139,7 @@ def handle_accept_request(data):
     request_obj.user_pin = confirmation_pin
     request_obj.status = 'confirmed'
 
-    try:
-        db.session.commit()
-    except Exception as e:
-        db.session.rollback()
-        flash(f'An error occurred: {str(e)}', 'danger')
+    db.session.commit()
 
     print(f"✅ Request confirmed. PIN: {confirmation_pin}")
     msg = Message(
@@ -2383,11 +2243,7 @@ def cancel_service_experts_request():
     for other_req in other_pending_requests:
         db.session.delete(other_req)
 
-    try:
-        db.session.commit()
-    except Exception as e:
-        db.session.rollback()
-        flash(f'An error occurred: {str(e)}', 'danger')
+    db.session.commit()
     socketio.emit('remove_service_experts_request', {
         'user_id': user_id,
         'skill': skill
@@ -2436,22 +2292,14 @@ def rate_user(user_id):
     new_rating = Rating(user_id=current_user_id, rated_user_id=user_id, rating=rating_value)
     try:
         db.session.add(new_rating)
-        try:
-            db.session.commit()
-        except Exception as e:
-            db.session.rollback()
-            flash(f'An error occurred: {str(e)}', 'danger')
+        db.session.commit()
 
         ratings = Rating.query.filter_by(rated_user_id=user_id).all()
         avg_rating = sum(r.rating for r in ratings) / len(ratings)
         
         rated_user = User.query.get(user_id)
         rated_user.avg_rating = avg_rating
-        try:
-            db.session.commit()
-        except Exception as e:
-            db.session.rollback()
-            flash(f'An error occurred: {str(e)}', 'danger')
+        db.session.commit()
 
         if request.is_json:
             return jsonify(success=True, message="Rating submitted successfully!")
@@ -2499,11 +2347,7 @@ def register():
             password=hashed_password
         )
         db.session.add(new_user)
-        try:
-            db.session.commit()
-        except Exception as e:
-            db.session.rollback()
-            flash(f'An error occurred: {str(e)}', 'danger')
+        db.session.commit()
         flash('Account created! Please log in.', 'success')
         return redirect(url_for('login'))
 
@@ -2572,11 +2416,7 @@ def login():
             try:
                 if bcrypt.check_password_hash(user.password, password):
                     user.active_session = request.remote_addr 
-                    try:
-                        db.session.commit()
-                    except Exception as e:
-                        db.session.rollback()
-                        flash(f'An error occurred: {str(e)}', 'danger')
+                    db.session.commit()
                     login_user(user)
                     send_login_notification(user, request.remote_addr)
                     flash('Logged in successfully, Please complete your profile to continue.', 'success')
@@ -2620,21 +2460,13 @@ def send_login_notification(user, remote_addr):
         is_read=False
     )
     db.session.add(new_notification)
-    try:
-        db.session.commit()
-    except Exception as e:
-        db.session.rollback()
-        flash(f'An error occurred: {str(e)}', 'danger')
+    db.session.commit()
 
 @app.route('/logout')
 @login_required
 def logout():
     current_user.active_session = None  
-    try:
-        db.session.commit()
-    except Exception as e:
-        db.session.rollback()
-        flash(f'An error occurred: {str(e)}', 'danger')
+    db.session.commit()  
     logout_user()
     flash('You have been logged out.', 'info')
     if current_user.is_authenticated:
@@ -2679,11 +2511,7 @@ def change_password():
         hashed_new_password = bcrypt.generate_password_hash(new_password).decode('utf-8')
         current_user.password = hashed_new_password
         
-        try:
-            db.session.commit()
-        except Exception as e:
-            db.session.rollback()
-            flash(f'An error occurred: {str(e)}', 'danger')
+        db.session.commit() 
         flash('Password changed successfully!', 'success')
         return redirect(url_for('profile', user_id=current_user.id)) 
     unread_count = Notification.query.filter_by(user_id=current_user.id, is_read=False).count()
@@ -2770,11 +2598,7 @@ def delete_groups(group_id):
                 db.session.delete(message)
 
             db.session.delete(group)
-            try:
-                db.session.commit()
-            except Exception as e:
-                db.session.rollback()
-                flash(f'An error occurred: {str(e)}', 'danger')
+            db.session.commit()
             
             flash('Group deleted successfully!', 'success')
         except Exception as e:
@@ -2804,11 +2628,7 @@ def create_post():
 
     new_post = Post(title=title, description=description)
     db.session.add(new_post)
-    try:
-        db.session.commit()
-    except Exception as e:
-        db.session.rollback()
-        flash(f'An error occurred: {str(e)}', 'danger')
+    db.session.commit()
     flash('Post created successfully!', 'success')
 
     if current_user.is_authenticated:
@@ -2828,11 +2648,7 @@ def delete_post(post_id):
 
     post = Post.query.get_or_404(post_id)
     db.session.delete(post)
-    try:
-        db.session.commit()
-    except Exception as e:
-        db.session.rollback()
-        flash(f'An error occurred: {str(e)}', 'danger')
+    db.session.commit()
     flash('Post deleted successfully!', 'success')
     if current_user.is_authenticated:
         unread_count = Notification.query.filter_by(user_id=current_user.id, is_read=False).count()
@@ -2863,11 +2679,7 @@ def delete_user(user_id):
         user = User.query.get(user_id)
         if user:
             db.session.delete(user) 
-            try:
-                db.session.commit()
-            except Exception as e:
-                db.session.rollback()
-                flash(f'An error occurred: {str(e)}', 'danger')
+            db.session.commit()  
             flash('User deleted successfully!', 'success')
         else:
             flash('User not found!', 'error')
@@ -3001,11 +2813,7 @@ def send_message(user_id):
     
     message = ChatMessage(sender_id=current_user.id, receiver_id=user_id, content=content)
     db.session.add(message)
-    try:
-        db.session.commit()
-    except Exception as e:
-        db.session.rollback()
-        flash(f'An error occurred: {str(e)}', 'danger')
+    db.session.commit()
 
     last_notification = Notification.query.filter_by(user_id=user_id, sender_id=current_user.id, notification_type='chat_message').order_by(Notification.id.desc()).first()
 
@@ -3017,11 +2825,7 @@ def send_message(user_id):
             notification_type='chat_message'
         )
         db.session.add(notification)
-        try:
-            db.session.commit()
-        except Exception as e:
-            db.session.rollback()
-            flash(f'An error occurred: {str(e)}', 'danger')
+        db.session.commit()
 
         send_chat_notification(user_id, current_user.username, content)
 
@@ -3058,11 +2862,7 @@ def notifications():
     for notification in user_notifications:
         notification.is_read = True
 
-    try:
-        db.session.commit()
-    except Exception as e:
-        db.session.rollback()
-        flash(f'An error occurred: {str(e)}', 'danger')
+    db.session.commit()
 
     user_ids = set()
     messages = ChatMessage.query.filter( 
@@ -3096,11 +2896,7 @@ def delete_chat(user_id):
 
         db.session.delete(message)
 
-    try:
-        db.session.commit()
-    except Exception as e:
-        db.session.rollback()
-        flash(f'An error occurred: {str(e)}', 'danger')
+    db.session.commit()
 
     flash('Chat deleted successfully.', 'success')
     return redirect(url_for('notifications'))
@@ -3113,11 +2909,7 @@ def delete_all_notifications():
     for notification in notifications:
         db.session.delete(notification)
 
-    try:
-        db.session.commit()
-    except Exception as e:
-        db.session.rollback()
-        flash(f'An error occurred: {str(e)}', 'danger')
+    db.session.commit()
 
     flash('All notifications have been deleted.', 'success')
 
@@ -3160,11 +2952,7 @@ def follow_user(user_id):
             is_read=False                   
         )
         db.session.add(notification)
-        try:
-            db.session.commit()
-        except Exception as e:
-            db.session.rollback()
-            flash(f'An error occurred: {str(e)}', 'danger')
+        db.session.commit()
 
         send_follow_notification(user_to_follow.email, current_user.username, current_user.id)
 
@@ -3197,11 +2985,7 @@ def unfollow_user(user_id):
     user = User.query.get_or_404(user_id)
     if user is not current_user:
         current_user.unfollow(user)
-        try:
-            db.session.commit()
-        except Exception as e:
-            db.session.rollback()
-            flash(f'An error occurred: {str(e)}', 'danger')
+        db.session.commit()
     return redirect(url_for('user_profile', user_id=user.id))
 
 @app.route('/followers/<int:user_id>')
@@ -3255,11 +3039,7 @@ def verify_otps():
     otp_entered = request.form['otp']
     if 'otp' in session and str(session['otp']) == otp_entered:
         current_user.is_verified = True
-        try:
-            db.session.commit()
-        except Exception as e:
-            db.session.rollback()
-            flash(f'An error occurred: {str(e)}', 'danger')
+        db.session.commit()
 
         session.pop('otp', None)
 
@@ -3285,11 +3065,7 @@ class OTP(db.Model):
         expiration = datetime.utcnow() + timedelta(minutes=10)
         otp = OTP(otp_code=otp_code, expiration=expiration, user_id=user.id)
         db.session.add(otp)
-        try:
-            db.session.commit()
-        except Exception as e:
-            db.session.rollback()
-            flash(f'An error occurred: {str(e)}', 'danger')
+        db.session.commit()
         return otp_code
 
 @app.route('/forgot_password')
@@ -3338,11 +3114,7 @@ def verifys_otp():
         return redirect(url_for('forgot_password'))
 
     otp_record.is_used = True
-    try:
-        db.session.commit()
-    except Exception as e:
-        db.session.rollback()
-        flash(f'An error occurred: {str(e)}', 'danger')
+    db.session.commit()
     flash("OTP verified! Please enter your new password.")
     if current_user.is_authenticated:
         unread_count = Notification.query.filter_by(user_id=current_user.id, is_read=False).count()
@@ -3370,11 +3142,7 @@ def reset_password():
     
     if user is not None:
         user.password = bcrypt.generate_password_hash(new_password).decode('utf-8')
-        try:
-            db.session.commit()
-        except Exception as e:
-            db.session.rollback()
-            flash(f'An error occurred: {str(e)}', 'danger')
+        db.session.commit()
 
         send_password_reset_email(user.email)
         create_password_reset_notification(user)
@@ -3413,12 +3181,7 @@ def create_password_reset_notification(user):
             msg="Your password was successfully reset."
         )
         db.session.add(notification)
-        try:
-            db.session.commit()
-        except Exception as e:
-            db.session.rollback()
-            flash(f'An error occurred: {str(e)}', 'danger')
-
+        db.session.commit()
     except Exception as e:
         db.session.rollback()
         print(f"Error creating notification: {e}")
@@ -3446,11 +3209,5 @@ def serve_robots_txt():
 def serve_sitemap_xml():
     return send_from_directory('static', 'sitemap.xml', mimetype='application/xml')
 
-@app.teardown_request
-def shutdown_session(exception=None):
-    if exception:
-        db.session.rollback()
-    db.session.remove()
-
 if __name__ == '__main__':
-    app.run(port=5000)
+    app.run(host='0.0.0.0', port=5000, debug=True)
