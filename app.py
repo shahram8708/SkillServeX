@@ -20,19 +20,16 @@ from flask_socketio import SocketIO
 from flask_socketio import join_room
 
 app = Flask(__name__)
-from flask_compress import Compress
-Compress(app)
 
 app.config['SQLALCHEMY_DATABASE_URI'] = 'postgresql://skillservex_i4mv_user:5zDKg7Ib1qM1bGJCwYnjqbHx5WJBHIym@dpg-cvrk2sali9vc739h3mbg-a.singapore-postgres.render.com/skillservex_i4mv'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db = SQLAlchemy(app)
 
-app.config['SESSION_TYPE'] = 'filesystem'
+app.config['SESSION_TYPE'] = 'sqlalchemy'
 app.config['SESSION_SQLALCHEMY'] = db
 app.config['SESSION_PERMANENT'] = True 
 app.config['PERMANENT_SESSION_LIFETIME'] = timedelta(days=365) 
-socketio = SocketIO(app, async_mode='eventlet')
-
+socketio = SocketIO(app, async_mode='eventlet', cors_allowed_origins="*")
 Session(app)
 app.config['SECRET_KEY'] = secrets.token_hex(16) 
 bcrypt = Bcrypt(app)
@@ -3211,6 +3208,4 @@ def serve_sitemap_xml():
     return send_from_directory('static', 'sitemap.xml', mimetype='application/xml')
 
 if __name__ == '__main__':
-    import eventlet
-    import eventlet.wsgi
     socketio.run(app, host='0.0.0.0', port=5000, debug=True)
