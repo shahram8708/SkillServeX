@@ -24,13 +24,6 @@ app = Flask(__name__)
 app.config['SQLALCHEMY_DATABASE_URI'] = 'postgresql://skillservex_i4mv_user:5zDKg7Ib1qM1bGJCwYnjqbHx5WJBHIym@dpg-cvrk2sali9vc739h3mbg-a.singapore-postgres.render.com/skillservex_i4mv'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db = SQLAlchemy(app)
-
-app.config['SESSION_TYPE'] = 'sqlalchemy'
-app.config['SESSION_SQLALCHEMY'] = db
-app.config['SESSION_PERMANENT'] = True 
-app.config['SQLALCHEMY_POOL_PRE_PING'] = True
-app.config['SQLALCHEMY_POOL_RECYCLE'] = 280
-app.config['PERMANENT_SESSION_LIFETIME'] = timedelta(days=365) 
 socketio = SocketIO(app)
 Session(app)
 app.config['SECRET_KEY'] = secrets.token_hex(16) 
