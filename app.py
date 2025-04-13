@@ -37,10 +37,7 @@ app.config['MAIL_USERNAME'] = 'multimosaic.help@gmail.com'
 app.config['MAIL_PASSWORD'] = 'fzrj elkl cvkw aggr'
 app.config['MAIL_USE_TLS'] = True
 app.config['MAIL_USE_SSL'] = False
-app.config['MAIL_DEFAULT_SENDER'] = 'multimosaic.help@gmail.com'  
-from flask_migrate import Migrate
-migrate = Migrate(app, db)
-
+app.config['MAIL_DEFAULT_SENDER'] = 'multimosaic.help@gmail.com'
 mail = Mail(app)
 
 @app.route('/our_team')
