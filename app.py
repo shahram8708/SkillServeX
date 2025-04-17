@@ -2675,19 +2675,19 @@ def posts():
 @login_required
 def delete_user(user_id):
     try:
-
         user = User.query.get(user_id)
         if user:
-            db.session.delete(user) 
-            db.session.commit()  
+            Notification.query.filter_by(user_id=user_id).delete()
+
+            db.session.delete(user)
+            db.session.commit()
             flash('User deleted successfully!', 'success')
         else:
             flash('User not found!', 'error')
-
     except Exception as e:
-        db.session.rollback()  
+        db.session.rollback()
         flash('Error occurred while deleting the user: {}'.format(e), 'error')
-    
+
     unread_count = Notification.query.filter_by(user_id=current_user.id, is_read=False).count()
     notifications = Notification.query.filter_by(user_id=current_user.id).order_by(Notification.id.desc()).limit(10).all()
     return redirect(url_for('admin_dashboard', unread_count=unread_count, notifications=notifications))
