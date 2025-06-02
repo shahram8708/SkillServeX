@@ -23,7 +23,7 @@ from flask_socketio import join_room
 
 app = Flask(__name__)
 
-app.config['SQLALCHEMY_DATABASE_URI'] = 'postgresql://skillservex_i4mv_user:5zDKg7Ib1qM1bGJCwYnjqbHx5WJBHIym@dpg-cvrk2sali9vc739h3mbg-a.singapore-postgres.render.com/skillservex_i4mv'
+app.config['SQLALCHEMY_DATABASE_URI'] = 'postgresql://skillservex_jkxs_user:vJ9aqoow9WeLtKMJGopsWbPJsjiTj7Kj@dpg-d0ui3kc9c44c73avf0g0-a.singapore-postgres.render.com/skillservex_jkxs'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db = SQLAlchemy(app)
 
