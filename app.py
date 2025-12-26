@@ -1178,7 +1178,7 @@ from geopy.exc import GeocoderTimedOut
 from geopy.distance import geodesic
 
 
-API_KEY = '4fb4212d14ce46648b9cb9bef37ad7c4'  
+API_KEY = ''  
 geocoder = OpenCageGeocode(API_KEY)
 
 
