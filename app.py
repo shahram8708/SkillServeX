@@ -23,7 +23,7 @@ from flask_socketio import join_room
 
 app = Flask(__name__)
 
-app.config['SQLALCHEMY_DATABASE_URI'] = 'postgresql://SkilServeX_owner:npg_2J8zdwcjHtLg@ep-wispy-unit-a95id2ns-pooler.gwc.azure.neon.tech/SkilServeX?sslmode=require&channel_binding=require'
+app.config['SQLALCHEMY_DATABASE_URI'] = ''
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db = SQLAlchemy(app)
 
@@ -40,11 +40,11 @@ login_manager.login_view = 'login'
 
 app.config['MAIL_SERVER'] = 'smtp.gmail.com'
 app.config['MAIL_PORT'] = 587
-app.config['MAIL_USERNAME'] = 'multimosaic.help@gmail.com'  
-app.config['MAIL_PASSWORD'] = 'fzrj elkl cvkw aggr'
+app.config['MAIL_USERNAME'] = ''  
+app.config['MAIL_PASSWORD'] = ''
 app.config['MAIL_USE_TLS'] = True
 app.config['MAIL_USE_SSL'] = False
-app.config['MAIL_DEFAULT_SENDER'] = 'multimosaic.help@gmail.com'  
+app.config['MAIL_DEFAULT_SENDER'] = ''  
 from flask_migrate import Migrate
 migrate = Migrate(app, db)
 
